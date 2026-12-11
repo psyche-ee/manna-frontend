@@ -1,0 +1,83 @@
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './auth';
+import { ProjectsProvider } from './projects';
+import Layout from './components/Layout';
+import { Spinner } from './components/ui';
+import {
+  GuestOnly,
+  RequireAdmin,
+  RequireAuth,
+  RequireManagerOrAdmin,
+  RequireProject,
+} from './components/guards';
+
+const Activity = lazy(() => import('./pages/Activity'));
+const InvitationAccept = lazy(() => import('./pages/InvitationAccept'));
+const Invitations = lazy(() => import('./pages/Invitations'));
+const Landing = lazy(() => import('./pages/Landing'));
+const Login = lazy(() => import('./pages/Login'));
+const Members = lazy(() => import('./pages/Members'));
+const Notifications = lazy(() => import('./pages/Notifications'));
+const ProjectCreate = lazy(() => import('./pages/ProjectCreate'));
+const ProjectDashboard = lazy(() => import('./pages/ProjectDashboard'));
+const ProjectSettings = lazy(() => import('./pages/ProjectSettings'));
+const Register = lazy(() => import('./pages/Register'));
+const TaskCreate = lazy(() => import('./pages/TaskCreate'));
+const TaskDetail = lazy(() => import('./pages/TaskDetail'));
+const Tasks = lazy(() => import('./pages/Tasks'));
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <ProjectsProvider>
+          <Suspense
+            fallback={(
+              <div className="flex min-h-svh items-center justify-center px-6">
+                <Spinner label="Loading..." />
+              </div>
+            )}
+          >
+            <Routes>
+              <Route path="/" element={<Landing />} />
+
+              <Route element={<GuestOnly />}>
+                <Route path="/login" element={<Login />} />
+                <Route path="/register" element={<Register />} />
+              </Route>
+
+              <Route path="/invitations/accept" element={<InvitationAccept />} />
+
+              <Route element={<RequireAuth />}>
+                <Route element={<Layout />}>
+                  <Route path="/notifications" element={<Notifications />} />
+                  <Route path="/projects/new" element={<ProjectCreate />} />
+
+                  <Route element={<RequireProject />}>
+                    <Route path="/dashboard" element={<ProjectDashboard />} />
+                    <Route path="/tasks" element={<Tasks />} />
+                    <Route path="/tasks/:id" element={<TaskDetail />} />
+                    <Route path="/members" element={<Members />} />
+
+                    <Route element={<RequireManagerOrAdmin />}>
+                      <Route path="/tasks/new" element={<TaskCreate />} />
+                      <Route path="/activity" element={<Activity />} />
+                    </Route>
+
+                    <Route element={<RequireAdmin />}>
+                      <Route path="/invitations" element={<Invitations />} />
+                      <Route path="/settings" element={<ProjectSettings />} />
+                    </Route>
+                  </Route>
+                </Route>
+              </Route>
+
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
+        </ProjectsProvider>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
