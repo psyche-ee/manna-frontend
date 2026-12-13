@@ -15,6 +15,7 @@ export interface AuthSession {
   userId: string;
   email: string;
   fullName: string;
+  hasPassword?: boolean;
 }
 
 export interface RegisterResult {
@@ -25,6 +26,12 @@ export interface RegisterResult {
 
 export interface MessageResponse {
   message: string;
+}
+
+export interface PasswordChangeResult {
+  message: string;
+  emailSent: boolean;
+  emailMessage: string;
 }
 
 export interface ProjectSummary {

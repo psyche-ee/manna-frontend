@@ -14,7 +14,9 @@ import {
 
 const Activity = lazy(() => import('./pages/Activity'));
 const Activate = lazy(() => import('./pages/Activate'));
+const AccountPassword = lazy(() => import('./pages/AccountPassword'));
 const AuthCallback = lazy(() => import('./pages/AuthCallback'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
 const InvitationAccept = lazy(() => import('./pages/InvitationAccept'));
 const Invitations = lazy(() => import('./pages/Invitations'));
 const Landing = lazy(() => import('./pages/Landing'));
@@ -25,6 +27,7 @@ const ProjectCreate = lazy(() => import('./pages/ProjectCreate'));
 const ProjectDashboard = lazy(() => import('./pages/ProjectDashboard'));
 const ProjectSettings = lazy(() => import('./pages/ProjectSettings'));
 const Register = lazy(() => import('./pages/Register'));
+const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const TaskCreate = lazy(() => import('./pages/TaskCreate'));
 const TaskDetail = lazy(() => import('./pages/TaskDetail'));
 const Tasks = lazy(() => import('./pages/Tasks'));
@@ -52,11 +55,14 @@ export default function App() {
               <Route path="/invitations/accept" element={<InvitationAccept />} />
               <Route path="/auth/callback" element={<AuthCallback />} />
               <Route path="/activate" element={<Activate />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
 
               <Route element={<RequireAuth />}>
                 <Route element={<Layout />}>
                   <Route path="/notifications" element={<Notifications />} />
                   <Route path="/projects/new" element={<ProjectCreate />} />
+                  <Route path="/account/password" element={<AccountPassword />} />
 
                   <Route element={<RequireProject />}>
                     <Route path="/dashboard" element={<ProjectDashboard />} />

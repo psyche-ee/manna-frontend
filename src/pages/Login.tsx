@@ -130,6 +130,11 @@ export default function Login() {
             required
           />
         </Field>
+        <div className="-mt-1 flex justify-end">
+          <Link to="/forgot-password" className="text-xs font-medium text-primary hover:underline">
+            Forgot password?
+          </Link>
+        </div>
         <Button type="submit" className="mt-2 w-full" disabled={loading}>
           {loading && <Loader2 className="size-4 animate-spin" />}
           {loading ? 'Signing in...' : 'Sign in'}

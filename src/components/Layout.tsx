@@ -10,6 +10,7 @@ import {
   Mail,
   Menu,
   Plus,
+  KeyRound,
   Settings,
   Users,
 } from 'lucide-react';
@@ -191,6 +192,10 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         </p>
         <div className="space-y-1">
           <NotificationBell onNavigate={onNavigate} />
+          <NavLink to="/account/password" className={navItemClass} onClick={onNavigate}>
+            <KeyRound className="size-4" />
+            Password
+          </NavLink>
           {!activeProject && (
             <p className="rounded-xl bg-muted/60 px-3 py-3 text-xs leading-5 text-muted-foreground">
               Create a project or open an invitation to start collaborating.
@@ -220,6 +225,17 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                 <span className="block truncate text-xs font-normal text-muted-foreground">{session?.email}</span>
               </DropdownMenuLabel>
             </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={() => {
+                navigate('/account/password');
+                onNavigate?.();
+              }}
+              className="py-2"
+            >
+              <KeyRound className="size-4" />
+              Change password
+            </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleSignOut} variant="destructive">
               <LogOut className="size-4" />

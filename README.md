@@ -36,7 +36,9 @@ src/
     ui/               shadcn Base UI primitives (button, card, badge, sheet, menu, ...)
   pages/
     Landing.tsx       Public marketing page at /
-    Login.tsx, Register.tsx, InvitationAccept.tsx
+    Login.tsx, Register.tsx, ForgotPassword.tsx, ResetPassword.tsx
+    AccountPassword.tsx  Signed-in password change or first password for Google accounts
+    InvitationAccept.tsx, Activate.tsx, AuthCallback.tsx
     ProjectCreate.tsx, ProjectDashboard.tsx, ProjectSettings.tsx
     Tasks.tsx, TaskDetail.tsx
     Members.tsx, Invitations.tsx
@@ -45,8 +47,9 @@ src/
 
 ## Session and project context
 
-- Authentication is a JWT plus `{ token, userId, email, fullName }` stored in `localStorage` under
-  `manna_session`.
+- Authentication is a JWT plus `{ token, userId, email, fullName, hasPassword }` stored in
+  `localStorage` under `manna_session`. `hasPassword` is false for Google-only accounts, which can set
+  a password from `/account/password`.
 - The active project ID is stored under `manna_active_project`.
 - There is no global role and no active-role selector. The UI reads `currentUserRole` from the active
   project summary, and the API independently enforces every permission.
@@ -61,6 +64,9 @@ src/
 | --- | --- |
 | `/` | Public landing page; signed-in visitors get an **Open workspace** action |
 | `/login`, `/register` | Signed-out users |
+| `/forgot-password`, `/reset-password?token=...` | Anyone; the reset page keeps the token only in the URL |
+| `/activate?token=...` | Anyone; exchanges the activation token for a session |
+| `/account/password` | Signed-in users; change the password or set one for a Google account |
 | `/invitations/accept?token=...` | Anyone; the token is kept only in the URL and never persisted |
 | `/projects/new` | Signed-in users; creates a project and makes the creator its Admin |
 | `/dashboard` | Active project members |
@@ -84,6 +90,7 @@ is selected and the user lands on its dashboard.
 
 ## Development email
 
-The backend does not send real email in development. Invitation emails are written to the backend
-`email-outbox` folder, and the Invitations page reports the delivery result returned by the API. Copy
-the link from the newest outbox file to test acceptance.
+The backend does not send real email in development. Invitation, activation, password reset, and
+password changed messages are written to the backend `email-outbox` folder, and the UI reports the
+delivery result returned by the API. Copy the link from the newest outbox file to test acceptance,
+activation, or password reset.

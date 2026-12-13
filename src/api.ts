@@ -1,4 +1,4 @@
-import type { AuthSession } from './types';
+import type { AuthSession, MessageResponse, PasswordChangeResult } from './types';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5196';
 const SESSION_KEY = 'manna_session';
@@ -26,6 +26,7 @@ export function getSession(): AuthSession | null {
       userId: parsed.userId,
       email: parsed.email,
       fullName: parsed.fullName ?? parsed.email,
+      hasPassword: parsed.hasPassword,
     };
   } catch {
     return null;
@@ -50,6 +51,30 @@ export interface AuthProviders {
 
 export async function getAuthProviders(): Promise<AuthProviders> {
   return apiFetch<AuthProviders>('/api/auth/providers');
+}
+
+export async function requestPasswordReset(email: string): Promise<MessageResponse> {
+  return apiFetch<MessageResponse>('/api/auth/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function resetPassword(token: string, newPassword: string): Promise<MessageResponse> {
+  return apiFetch<MessageResponse>('/api/auth/reset-password', {
+    method: 'POST',
+    body: JSON.stringify({ token, newPassword }),
+  });
+}
+
+export async function changePassword(
+  currentPassword: string | null,
+  newPassword: string,
+): Promise<PasswordChangeResult> {
+  return apiFetch<PasswordChangeResult>('/api/auth/change-password', {
+    method: 'POST',
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
 }
 
 export async function getSessionFromToken(token: string): Promise<AuthSession> {
