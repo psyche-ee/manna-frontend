@@ -7,6 +7,7 @@ import {
   Users,
 } from 'lucide-react';
 import { Card } from './ui/card';
+import { AuthLoadingOverlay } from './AuthLoadingOverlay';
 
 const highlights = [
   {
@@ -31,11 +32,13 @@ export function AuthShell({
   description,
   children,
   footer,
+  busy,
 }: {
   title: string;
   description: string;
   children: ReactNode;
   footer?: ReactNode;
+  busy?: { label: string; description?: string };
 }) {
   return (
     <div className="grid min-h-svh lg:grid-cols-[1.05fr_1fr]">
@@ -104,8 +107,9 @@ export function AuthShell({
             <h2 className="text-3xl font-semibold tracking-tight text-foreground">{title}</h2>
             <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
 
-            <Card className="mt-7 gap-0 p-6 shadow-xl shadow-primary/5 ring-border/70 sm:p-7">
+            <Card className="relative mt-7 gap-0 overflow-hidden p-6 shadow-xl shadow-primary/5 ring-border/70 sm:p-7">
               {children}
+              {busy && <AuthLoadingOverlay label={busy.label} description={busy.description} />}
             </Card>
 
             {footer && <div className="mt-6 text-center text-sm text-muted-foreground">{footer}</div>}

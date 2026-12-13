@@ -17,6 +17,16 @@ export interface AuthSession {
   fullName: string;
 }
 
+export interface RegisterResult {
+  email: string;
+  emailSent: boolean;
+  message: string;
+}
+
+export interface MessageResponse {
+  message: string;
+}
+
 export interface ProjectSummary {
   id: string;
   name: string;

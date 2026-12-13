@@ -36,6 +36,35 @@ export function getToken(): string | null {
   return getSession()?.token ?? null;
 }
 
+export function apiUrl(path: string): string {
+  return `${API_BASE}${path}`;
+}
+
+export function googleLoginUrl(returnTo = '/dashboard'): string {
+  return apiUrl(`/api/auth/google/login?returnUrl=${encodeURIComponent(returnTo)}`);
+}
+
+export interface AuthProviders {
+  google: boolean;
+}
+
+export async function getAuthProviders(): Promise<AuthProviders> {
+  return apiFetch<AuthProviders>('/api/auth/providers');
+}
+
+export async function getSessionFromToken(token: string): Promise<AuthSession> {
+  const response = await fetch(apiUrl('/api/auth/me'), {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  if (!response.ok) {
+    throw new ApiError(response.status, await readErrorMessage(response));
+  }
+
+  const user = (await response.json()) as Omit<AuthSession, 'token'>;
+  return { token, ...user };
+}
+
 export function setSession(session: AuthSession) {
   localStorage.setItem(SESSION_KEY, JSON.stringify(session));
 }

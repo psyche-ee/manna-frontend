@@ -13,6 +13,8 @@ import {
 } from './components/guards';
 
 const Activity = lazy(() => import('./pages/Activity'));
+const Activate = lazy(() => import('./pages/Activate'));
+const AuthCallback = lazy(() => import('./pages/AuthCallback'));
 const InvitationAccept = lazy(() => import('./pages/InvitationAccept'));
 const Invitations = lazy(() => import('./pages/Invitations'));
 const Landing = lazy(() => import('./pages/Landing'));
@@ -48,6 +50,8 @@ export default function App() {
               </Route>
 
               <Route path="/invitations/accept" element={<InvitationAccept />} />
+              <Route path="/auth/callback" element={<AuthCallback />} />
+              <Route path="/activate" element={<Activate />} />
 
               <Route element={<RequireAuth />}>
                 <Route element={<Layout />}>
