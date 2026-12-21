@@ -1,6 +1,6 @@
 import type { AuthSession, MessageResponse, PasswordChangeResult } from './types';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5196';
+const API_BASE = import.meta.env.VITE_API_URL || 'https://manna-backend-33g4.onrender.com';
 const SESSION_KEY = 'manna_session';
 const ACTIVE_PROJECT_KEY = 'manna_active_project';
 
