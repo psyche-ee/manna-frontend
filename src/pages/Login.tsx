@@ -90,9 +90,9 @@ export default function Login() {
       <ErrorBanner message={error} />
       {resendMessage && <InfoBanner message={resendMessage} />}
       {notActivated && (
-        <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-900">
+        <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50 p-3.5 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
           <p className="font-medium">Your account is waiting for activation.</p>
-          <p className="mt-1 text-xs leading-5 text-amber-800">
+          <p className="mt-1 text-xs leading-5 text-amber-800 dark:text-amber-300">
             Open the activation link we sent to {email || 'your inbox'}, then try signing in again.
           </p>
           <Button

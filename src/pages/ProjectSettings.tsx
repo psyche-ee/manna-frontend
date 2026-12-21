@@ -145,8 +145,8 @@ export default function ProjectSettings() {
         </dl>
       </Card>
 
-      <Card className="ring-red-200">
-        <h2 className="text-lg font-semibold text-red-700">Danger zone</h2>
+      <Card className="ring-red-200 dark:ring-red-500/30">
+        <h2 className="text-lg font-semibold text-red-700 dark:text-red-300">Danger zone</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Archiving hides the project from the project switcher. It does not delete tasks, comments,
           assignments, or activity history.

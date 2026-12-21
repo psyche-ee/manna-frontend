@@ -4,6 +4,7 @@ import { apiFetch, errorMessage } from '../api';
 import { useAuth } from '../auth';
 import { useProjects } from '../projects';
 import { formatDateTime } from '../format';
+import { ThemeToggle } from '../components/ThemeToggle';
 import type { AcceptedInvitation, InvitationPreview } from '../types';
 import {
   Button,
@@ -98,10 +99,13 @@ export default function InvitationAccept() {
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-10">
       <div className="w-full max-w-lg">
-        <div className="mb-4 text-center">
+        <div className="relative mb-4 text-center">
           <Link to={session ? '/dashboard' : '/login'} className="inline-flex items-center">
             <img src="/logo.png" alt="ManNa" className="mx-auto h-16 w-auto" />
           </Link>
+          <div className="absolute right-0 top-1/2 -translate-y-1/2">
+            <ThemeToggle />
+          </div>
         </div>
 
         <Card>
@@ -145,7 +149,7 @@ export default function InvitationAccept() {
               </div>
 
               {unavailable ? (
-                <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+                <p className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
                   {unavailable}
                 </p>
               ) : !session ? (
@@ -158,14 +162,14 @@ export default function InvitationAccept() {
                     <Link
                       to="/login"
                       state={{ from: returnTo }}
-                      className="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white transition hover:bg-primary/90"
+                      className="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition hover:bg-primary/90"
                     >
                       Sign in to accept
                     </Link>
                     <Link
                       to="/register"
                       state={{ from: returnTo }}
-                      className="inline-flex items-center justify-center rounded-lg border border-primary/20 bg-white px-4 py-2 text-sm font-medium text-primary transition hover:bg-bg-soft"
+                      className="inline-flex items-center justify-center rounded-lg border border-primary/20 bg-background px-4 py-2 text-sm font-medium text-primary transition hover:bg-bg-soft"
                     >
                       Create an account
                     </Link>
@@ -183,7 +187,7 @@ export default function InvitationAccept() {
                     <Button onClick={handleSwitchAccount}>Sign out and switch account</Button>
                     <Link
                       to="/dashboard"
-                      className="inline-flex items-center justify-center rounded-lg border border-primary/20 bg-white px-4 py-2 text-sm font-medium text-primary transition hover:bg-bg-soft"
+                      className="inline-flex items-center justify-center rounded-lg border border-primary/20 bg-background px-4 py-2 text-sm font-medium text-primary transition hover:bg-bg-soft"
                     >
                       Back to dashboard
                     </Link>
@@ -200,7 +204,7 @@ export default function InvitationAccept() {
                     </Button>
                     <Link
                       to="/dashboard"
-                      className="inline-flex items-center justify-center rounded-lg border border-primary/20 bg-white px-4 py-2 text-sm font-medium text-primary transition hover:bg-bg-soft"
+                      className="inline-flex items-center justify-center rounded-lg border border-primary/20 bg-background px-4 py-2 text-sm font-medium text-primary transition hover:bg-bg-soft"
                     >
                       Not now
                     </Link>

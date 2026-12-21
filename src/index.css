@@ -53,6 +53,7 @@
 }
 
 :root {
+  color-scheme: light;
   --radius: 0.75rem;
   --background: #fbfaff;
   --background-soft: #f6f3fc;
@@ -92,6 +93,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: #141019;
   --background-soft: #1b1523;
   --foreground: #f7f4fb;

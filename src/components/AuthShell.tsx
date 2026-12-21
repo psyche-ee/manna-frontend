@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { Card } from './ui/card';
 import { AuthLoadingOverlay } from './AuthLoadingOverlay';
+import { ThemeToggle } from './ThemeToggle';
 
 const highlights = [
   {
@@ -94,12 +95,15 @@ export function AuthShell({
           <Link to="/" className="inline-flex items-center lg:hidden">
             <img src="/logo.png" alt="ManNa" className="h-12 w-auto" />
           </Link>
-          <Link
-            to="/"
-            className="ml-auto text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
-          >
-            Back to home
-          </Link>
+          <div className="ml-auto flex items-center gap-2">
+            <ThemeToggle />
+            <Link
+              to="/"
+              className="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              Back to home
+            </Link>
+          </div>
         </div>
 
         <div className="flex flex-1 items-center justify-center px-4 pb-12 sm:px-8">

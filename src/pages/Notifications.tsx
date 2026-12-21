@@ -139,14 +139,14 @@ export default function Notifications() {
           {notifications.map((notification) => (
             <Card
               key={notification.id}
-              className={notification.isRead ? '' : 'border-primary/30 bg-white'}
+              className={notification.isRead ? '' : 'border-primary/30 bg-primary/5 dark:bg-primary/10'}
             >
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-base font-semibold text-foreground">{notification.title}</h2>
                     {!notification.isRead && (
-                      <span className="rounded-full bg-golden/20 px-2 py-0.5 text-xs font-semibold text-amber-800">
+                      <span className="rounded-full bg-golden/20 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:text-amber-200">
                         Unread
                       </span>
                     )}

@@ -52,7 +52,7 @@ export default function ForgotPassword() {
       {sent ? (
         <>
           <div className="flex flex-col items-center text-center">
-            <span className="grid size-14 place-items-center rounded-full bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100">
+            <span className="grid size-14 place-items-center rounded-full bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/30">
               <MailCheck className="size-7" />
             </span>
             <p className="mt-4 text-sm leading-6 text-muted-foreground">

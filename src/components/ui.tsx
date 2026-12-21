@@ -98,7 +98,7 @@ export function SuccessBanner({ message }: { message: string }) {
   if (!message) return null;
   return (
     <div
-      className="mb-4 flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-sm text-emerald-700"
+      className="mb-4 flex items-start gap-2.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3.5 py-3 text-sm text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300"
       role="status"
     >
       <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
@@ -111,7 +111,7 @@ export function InfoBanner({ message }: { message: string }) {
   if (!message) return null;
   return (
     <div
-      className="mb-4 flex items-start gap-2.5 rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-3 text-sm text-sky-800"
+      className="mb-4 flex items-start gap-2.5 rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-3 text-sm text-sky-800 dark:border-sky-500/30 dark:bg-sky-500/10 dark:text-sky-300"
       role="status"
     >
       <Info className="mt-0.5 size-4 shrink-0" />
@@ -152,7 +152,7 @@ export function EmptyState({
 
 const roleStyles: Record<ProjectRole, string> = {
   Admin: 'border-primary/20 bg-primary/10 text-primary',
-  Manager: 'border-amber-200 bg-amber-50 text-amber-700',
+  Manager: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300',
   Member: 'border-border bg-muted text-muted-foreground',
 };
 
@@ -165,11 +165,11 @@ export function RoleBadge({ role }: { role: ProjectRole }) {
 }
 
 const taskStatusStyles: Record<TaskStatus, string> = {
-  Pending: 'border-amber-200 bg-amber-50 text-amber-700',
-  InProgress: 'border-blue-200 bg-blue-50 text-blue-700',
-  ForReview: 'border-violet-200 bg-violet-50 text-violet-700',
-  Blocked: 'border-red-200 bg-red-50 text-red-700',
-  Completed: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+  Pending: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300',
+  InProgress: 'border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-300',
+  ForReview: 'border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300',
+  Blocked: 'border-red-200 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300',
+  Completed: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300',
   Cancelled: 'border-border bg-muted text-muted-foreground',
 };
 
@@ -196,11 +196,11 @@ export function TaskStatusBadge({ status }: { status: TaskStatus }) {
 }
 
 const invitationStatusStyles: Record<InvitationStatus, string> = {
-  Pending: 'border-amber-200 bg-amber-50 text-amber-700',
-  Accepted: 'border-emerald-200 bg-emerald-50 text-emerald-700',
+  Pending: 'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300',
+  Accepted: 'border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300',
   Declined: 'border-border bg-muted text-muted-foreground',
   Expired: 'border-border bg-muted text-muted-foreground',
-  Revoked: 'border-red-200 bg-red-50 text-red-700',
+  Revoked: 'border-red-200 bg-red-50 text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300',
 };
 
 export function InvitationStatusBadge({ status }: { status: InvitationStatus }) {

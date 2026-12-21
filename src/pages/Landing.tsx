@@ -12,6 +12,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { useAuth } from '../auth';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { Avatar, AvatarFallback } from '../components/ui/avatar';
 import { Badge } from '../components/ui/badge';
 import { buttonVariants } from '../components/ui/button';
@@ -186,7 +187,7 @@ function AppPreview() {
       </Card>
 
       <div className="absolute -bottom-5 -left-3 hidden items-center gap-2 rounded-xl border bg-background px-3 py-2 shadow-lg shadow-primary/10 sm:flex">
-        <span className="grid size-7 place-items-center rounded-full bg-emerald-100 text-emerald-700">
+        <span className="grid size-7 place-items-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
           <CheckCircle2 className="size-4" />
         </span>
         <div>
@@ -217,6 +218,7 @@ export default function Landing() {
             <a href="#workflow" className="transition-colors hover:text-foreground">How it works</a>
           </nav>
           <div className="ml-auto flex items-center gap-2">
+            <ThemeToggle />
             {session ? (
               <>
                 <span className="hidden text-sm text-muted-foreground sm:inline">
@@ -288,7 +290,7 @@ export default function Landing() {
               <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
                 {['No global roles', 'Single-use invitations', 'Server-enforced permissions'].map((item) => (
                   <span key={item} className="inline-flex items-center gap-1.5">
-                    <CheckCircle2 className="size-4 text-emerald-600" />
+                    <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" />
                     {item}
                   </span>
                 ))}
@@ -358,7 +360,7 @@ export default function Landing() {
                   <ul className="mt-4 space-y-2">
                     {points.map((point) => (
                       <li key={point} className="flex items-start gap-2 text-sm text-muted-foreground">
-                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
                         {point}
                       </li>
                     ))}

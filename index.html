@@ -9,6 +9,19 @@
       content="ManNa is project-based collaboration software for tasks, members, invitations, and activity — with Admin, Manager, and Member roles per project."
     />
     <meta name="theme-color" content="#4c12b8" />
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('manna-theme');
+          var dark = stored === 'dark' || ((!stored || stored === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', dark);
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+          if (dark) {
+            document.querySelector('meta[name="theme-color"]').setAttribute('content', '#18131f');
+          }
+        } catch (_) {}
+      })();
+    </script>
     <title>ManNa — Project collaboration, in context</title>
   </head>
   <body>
