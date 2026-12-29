@@ -146,7 +146,7 @@ export default function Notifications() {
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="text-base font-semibold text-foreground">{notification.title}</h2>
                     {!notification.isRead && (
-                      <span className="rounded-full bg-golden/20 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:text-amber-200">
+                      <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
                         Unread
                       </span>
                     )}

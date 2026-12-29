@@ -27,7 +27,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
     document.querySelector('meta[name="theme-color"]')?.setAttribute(
       'content',
-      preference === 'dark' ? '#18131f' : '#4c12b8',
+      preference === 'dark' ? '#141414' : '#171717',
     );
   }, [preference]);
 

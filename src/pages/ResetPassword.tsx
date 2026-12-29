@@ -64,7 +64,7 @@ export default function ResetPassword() {
       {completed ? (
         <>
           <div className="flex flex-col items-center text-center">
-            <span className="grid size-14 place-items-center rounded-full bg-emerald-50 text-emerald-600 ring-1 ring-emerald-100 dark:bg-emerald-500/10 dark:text-emerald-300 dark:ring-emerald-500/30">
+            <span className="grid size-14 place-items-center rounded-full bg-foreground/[0.06] text-foreground ring-1 ring-border">
               <ShieldCheck className="size-7" />
             </span>
             <p className="mt-4 text-sm leading-6 text-muted-foreground">

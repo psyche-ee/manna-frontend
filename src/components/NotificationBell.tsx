@@ -56,7 +56,7 @@ export function NotificationBell({
       <Bell className="size-4 shrink-0" />
       {!compact && <span className="flex-1">Notifications</span>}
       {unread > 0 && (
-        <Badge className="h-5 min-w-5 justify-center bg-golden px-1.5 text-[11px] font-bold text-amber-950 hover:bg-golden">
+        <Badge className="h-5 min-w-5 justify-center bg-primary px-1.5 text-[11px] font-bold text-primary-foreground hover:bg-primary/90">
           {unread > 99 ? '99+' : unread}
         </Badge>
       )}

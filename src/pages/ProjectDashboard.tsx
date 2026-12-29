@@ -97,7 +97,7 @@ export default function ProjectDashboard() {
           </div>
         </Card>
         <Card className="flex flex-row items-center gap-4">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-foreground/[0.06] text-foreground">
             <Users className="size-5" />
           </span>
           <div>
@@ -106,7 +106,7 @@ export default function ProjectDashboard() {
           </div>
         </Card>
         <Card className="flex flex-row items-center gap-4">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-foreground/[0.06] text-foreground">
             <ListChecks className="size-5" />
           </span>
           <div>

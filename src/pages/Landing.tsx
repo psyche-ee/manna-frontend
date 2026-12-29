@@ -94,12 +94,12 @@ function Brand() {
 function AppPreview() {
   return (
     <div className="relative mx-auto w-full max-w-xl">
-      <div className="absolute -inset-8 rounded-[2.5rem] bg-gradient-to-tr from-primary/20 via-fuchsia-300/20 to-amber-200/30 blur-3xl" />
+      <div className="absolute -inset-8 rounded-[2.5rem] bg-gradient-to-tr from-foreground/10 via-foreground/[0.04] to-foreground/10 blur-3xl" />
       <Card className="relative gap-0 overflow-hidden p-0 shadow-2xl shadow-primary/10 ring-border/70">
         <div className="flex items-center gap-2 border-b bg-muted/40 px-4 py-3">
-          <span className="size-2.5 rounded-full bg-red-300" />
-          <span className="size-2.5 rounded-full bg-amber-300" />
-          <span className="size-2.5 rounded-full bg-emerald-300" />
+          <span className="size-2.5 rounded-full bg-foreground/25" />
+          <span className="size-2.5 rounded-full bg-foreground/15" />
+          <span className="size-2.5 rounded-full bg-foreground/35" />
           <span className="ml-3 rounded-md bg-background px-2 py-0.5 text-[11px] text-muted-foreground ring-1 ring-border/70">
             app.manna.dev
           </span>
@@ -187,7 +187,7 @@ function AppPreview() {
       </Card>
 
       <div className="absolute -bottom-5 -left-3 hidden items-center gap-2 rounded-xl border bg-background px-3 py-2 shadow-lg shadow-primary/10 sm:flex">
-        <span className="grid size-7 place-items-center rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+        <span className="grid size-7 place-items-center rounded-full bg-foreground/10 text-foreground">
           <CheckCircle2 className="size-4" />
         </span>
         <div>
@@ -250,7 +250,7 @@ export default function Landing() {
       <main>
         <section className="relative overflow-hidden">
           <div className="pointer-events-none absolute left-1/2 top-0 -z-10 h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl" />
-          <div className="pointer-events-none absolute -right-24 top-32 -z-10 size-72 rounded-full bg-amber-200/30 blur-3xl" />
+          <div className="pointer-events-none absolute -right-24 top-32 -z-10 size-72 rounded-full bg-foreground/[0.06] blur-3xl" />
 
           <div className="mx-auto grid max-w-7xl gap-12 px-4 pb-20 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-[1.05fr_1fr] lg:items-center lg:px-8 lg:pb-28">
             <div>
@@ -261,7 +261,7 @@ export default function Landing() {
 
               <h1 className="max-w-2xl text-4xl font-semibold leading-[1.06] tracking-tight text-foreground sm:text-5xl lg:text-6xl">
                 Work together.
-                <span className="block bg-gradient-to-r from-primary via-fuchsia-600 to-amber-500 bg-clip-text text-transparent">
+                <span className="block text-muted-foreground">
                   Stay in your lane.
                 </span>
               </h1>
@@ -290,7 +290,7 @@ export default function Landing() {
               <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
                 {['No global roles', 'Single-use invitations', 'Server-enforced permissions'].map((item) => (
                   <span key={item} className="inline-flex items-center gap-1.5">
-                    <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" />
+                    <CheckCircle2 className="size-4 text-foreground/70" />
                     {item}
                   </span>
                 ))}
@@ -360,7 +360,7 @@ export default function Landing() {
                   <ul className="mt-4 space-y-2">
                     {points.map((point) => (
                       <li key={point} className="flex items-start gap-2 text-sm text-muted-foreground">
-                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-foreground/70" />
                         {point}
                       </li>
                     ))}
@@ -388,7 +388,7 @@ export default function Landing() {
                   key={number}
                   className="rounded-2xl border border-white/15 bg-white/5 p-5 backdrop-blur-sm"
                 >
-                  <p className="text-sm font-semibold text-golden">{number}</p>
+                  <p className="text-sm font-semibold text-primary-foreground/70">{number}</p>
                   <h3 className="mt-3 text-lg font-semibold">{title}</h3>
                   <p className="mt-2 text-sm leading-6 text-primary-foreground/70">{description}</p>
                 </div>
