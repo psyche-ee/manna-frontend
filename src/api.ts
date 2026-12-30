@@ -1,4 +1,32 @@
-import type { AuthSession, MessageResponse, PasswordChangeResult } from './types';
+import type {
+  AuthSession,
+  AddTaskWatcherRequest,
+  CreateRecurringTaskRuleRequest,
+  CreateTaskChecklistItemRequest,
+  CreateTaskDependencyRequest,
+  CreateTaskLabelRequest,
+  CreateTaskRequest,
+  CreateTaskTemplateRequest,
+  MessageResponse,
+  PasswordChangeResult,
+  RecurrenceFrequency,
+  TaskAttachment,
+  TaskChecklistItem,
+  TaskDependency,
+  TaskItem,
+  TaskLabel,
+  TaskPage,
+  TaskPriority,
+  TaskStatus,
+  TaskTemplate,
+  TaskWatcher,
+  UpdateRecurringTaskRuleRequest,
+  UpdateTaskChecklistItemRequest,
+  UpdateTaskLabelRequest,
+  UpdateTaskRequest,
+  UpdateTaskTemplateRequest,
+  UploadTaskAttachmentRequest,
+} from './types';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'https://manna-backend-33g4.onrender.com';
 const SESSION_KEY = 'manna_session';
@@ -182,3 +210,389 @@ export function errorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
   return 'Something went wrong. Please try again.';
 }
+
+// ---------- Tasks (extended) ----------
+
+export interface TaskFilters {
+  page?: number;
+  pageSize?: number;
+  status?: TaskStatus;
+  priority?: TaskPriority;
+  labelIds?: string[];
+  search?: string;
+  onlyMine?: boolean;
+  sort?: 'newest' | 'due' | 'title' | 'priority';
+  includeArchived?: boolean;
+}
+
+export async function getProjectTasks(
+  projectId: string,
+  filters: TaskFilters = {}
+): Promise<TaskPage> {
+  const params = new URLSearchParams({
+    page: String(filters.page ?? 1),
+    pageSize: String(filters.pageSize ?? 8),
+    sort: filters.sort ?? 'newest',
+  });
+
+  if (filters.status) params.set('status', filters.status);
+  if (filters.priority) params.set('priority', filters.priority);
+  if (filters.labelIds?.length) params.set('labelIds', filters.labelIds.join(','));
+  if (filters.search?.trim()) params.set('search', filters.search.trim());
+  if (filters.onlyMine) params.set('onlyMine', 'true');
+  if (filters.includeArchived) params.set('includeArchived', 'true');
+
+  return apiFetch<TaskPage>(`/api/projects/${projectId}/tasks?${params.toString()}`);
+}
+
+export async function getMyTasks(
+  { page = 1, pageSize = 50, includeCompleted = false }: { page?: number; pageSize?: number; includeCompleted?: boolean } = {}
+): Promise<TaskItem[]> {
+  const params = new URLSearchParams({
+    page: String(page),
+    pageSize: String(pageSize),
+  });
+  if (includeCompleted) params.set('includeCompleted', 'true');
+  return apiFetch<TaskItem[]>(`/api/tasks/my?${params.toString()}`);
+}
+
+export async function archiveTask(taskId: string): Promise<TaskItem> {
+  return apiFetch<TaskItem>(`/api/tasks/${taskId}/archive`, { method: 'POST' });
+}
+
+export async function restoreTask(taskId: string): Promise<TaskItem> {
+  return apiFetch<TaskItem>(`/api/tasks/${taskId}/restore`, { method: 'POST' });
+}
+
+export async function getSubtasks(taskId: string): Promise<TaskItem[]> {
+  return apiFetch<TaskItem[]>(`/api/tasks/${taskId}/subtasks`);
+}
+
+export async function createSubtask(
+  taskId: string,
+  request: CreateTaskRequest
+): Promise<TaskItem> {
+  return apiFetch<TaskItem>(`/api/tasks/${taskId}/subtasks`, {
+    method: 'POST',
+    body: JSON.stringify(request),
+  });
+}
+
+export async function updateSubtask(
+  subtaskId: string,
+  request: UpdateTaskRequest
+): Promise<TaskItem> {
+  return apiFetch<TaskItem>(`/api/subtasks/${subtaskId}`, {
+    method: 'PUT',
+    body: JSON.stringify(request),
+  });
+}
+
+export async function deleteSubtask(subtaskId: string): Promise<void> {
+  return apiFetch<void>(`/api/subtasks/${subtaskId}`, { method: 'DELETE' });
+}
+
+export async function getTaskReport(projectId: string): Promise<{
+  totalTasks: number;
+  completedTasks: number;
+  inProgressTasks: number;
+  overdueTasks: number;
+  blockedTasks: number;
+  completionRate: number;
+  tasksByStatus: Record<string, number>;
+  tasksByPriority: Record<string, number>;
+  recentlyCompleted: TaskItem[];
+  overdue: TaskItem[];
+}> {
+  return apiFetch(`/api/projects/${projectId}/tasks/report`);
+}
+
+export async function exportTasksCsv(projectId: string): Promise<string> {
+  return apiFetch<string>(`/api/projects/${projectId}/tasks/export`);
+}
+
+// ---------- Labels ----------
+
+export async function getLabels(projectId: string): Promise<TaskLabel[]> {
+  return apiFetch<TaskLabel[]>(`/api/projects/${projectId}/labels`);
+}
+
+export async function createLabel(projectId: string, request: CreateTaskLabelRequest): Promise<TaskLabel> {
+  return apiFetch<TaskLabel>(`/api/projects/${projectId}/labels`, {
+    method: 'POST',
+    body: JSON.stringify(request),
+  });
+}
+
+export async function updateLabel(
+  projectId: string,
+  labelId: string,
+  request: UpdateTaskLabelRequest
+): Promise<TaskLabel> {
+  return apiFetch<TaskLabel>(`/api/projects/${projectId}/labels/${labelId}`, {
+    method: 'PUT',
+    body: JSON.stringify(request),
+  });
+}
+
+export async function deleteLabel(projectId: string, labelId: string): Promise<void> {
+  return apiFetch<void>(`/api/projects/${projectId}/labels/${labelId}`, { method: 'DELETE' });
+}
+
+export async function assignLabelsToTask(
+  projectId: string,
+  taskId: string,
+  labelIds: string[]
+): Promise<TaskLabel[]> {
+  return apiFetch<TaskLabel[]>(`/api/projects/${projectId}/tasks/${taskId}/labels/assign`, {
+    method: 'POST',
+    body: JSON.stringify(labelIds),
+  });
+}
+
+export async function removeLabelFromTask(
+  projectId: string,
+  taskId: string,
+  labelId: string
+): Promise<void> {
+  return apiFetch<void>(`/api/projects/${projectId}/tasks/${taskId}/labels/${labelId}`, {
+    method: 'DELETE',
+  });
+}
+
+// ---------- Checklist ----------
+
+export async function getChecklistItems(
+  projectId: string,
+  taskId: string
+): Promise<TaskChecklistItem[]> {
+  return apiFetch<TaskChecklistItem[]>(`/api/projects/${projectId}/tasks/${taskId}/checklist`);
+}
+
+export async function createChecklistItem(
+  projectId: string,
+  taskId: string,
+  request: CreateTaskChecklistItemRequest
+): Promise<TaskChecklistItem> {
+  return apiFetch<TaskChecklistItem>(
+    `/api/projects/${projectId}/tasks/${taskId}/checklist`,
+    { method: 'POST', body: JSON.stringify(request) }
+  );
+}
+
+export async function updateChecklistItem(
+  projectId: string,
+  taskId: string,
+  checklistItemId: string,
+  request: UpdateTaskChecklistItemRequest
+): Promise<TaskChecklistItem> {
+  return apiFetch<TaskChecklistItem>(
+    `/api/projects/${projectId}/tasks/${taskId}/checklist/${checklistItemId}`,
+    { method: 'PUT', body: JSON.stringify(request) }
+  );
+}
+
+export async function deleteChecklistItem(
+  projectId: string,
+  taskId: string,
+  checklistItemId: string
+): Promise<void> {
+  return apiFetch<void>(
+    `/api/projects/${projectId}/tasks/${taskId}/checklist/${checklistItemId}`,
+    { method: 'DELETE' }
+  );
+}
+
+// ---------- Dependencies ----------
+
+export async function getDependencies(
+  projectId: string,
+  taskId: string
+): Promise<TaskDependency[]> {
+  return apiFetch<TaskDependency[]>(`/api/projects/${projectId}/tasks/${taskId}/dependencies`);
+}
+
+export async function createDependency(
+  projectId: string,
+  taskId: string,
+  request: CreateTaskDependencyRequest
+): Promise<TaskDependency> {
+  return apiFetch<TaskDependency>(
+    `/api/projects/${projectId}/tasks/${taskId}/dependencies`,
+    { method: 'POST', body: JSON.stringify(request) }
+  );
+}
+
+export async function deleteDependency(
+  projectId: string,
+  taskId: string,
+  dependencyId: string
+): Promise<void> {
+  return apiFetch<void>(
+    `/api/projects/${projectId}/tasks/${taskId}/dependencies/${dependencyId}`,
+    { method: 'DELETE' }
+  );
+}
+
+// ---------- Watchers ----------
+
+export async function getWatchers(projectId: string, taskId: string): Promise<TaskWatcher[]> {
+  return apiFetch<TaskWatcher[]>(`/api/projects/${projectId}/tasks/${taskId}/watchers`);
+}
+
+export async function addWatcher(
+  projectId: string,
+  taskId: string,
+  request: AddTaskWatcherRequest
+): Promise<TaskWatcher> {
+  return apiFetch<TaskWatcher>(`/api/projects/${projectId}/tasks/${taskId}/watchers`, {
+    method: 'POST',
+    body: JSON.stringify(request),
+  });
+}
+
+export async function removeWatcher(
+  projectId: string,
+  taskId: string,
+  watcherId: string
+): Promise<void> {
+  return apiFetch<void>(
+    `/api/projects/${projectId}/tasks/${taskId}/watchers/${watcherId}`,
+    { method: 'DELETE' }
+  );
+}
+
+// ---------- Attachments ----------
+
+export async function getAttachments(projectId: string, taskId: string): Promise<TaskAttachment[]> {
+  return apiFetch<TaskAttachment[]>(`/api/projects/${projectId}/tasks/${taskId}/attachments`);
+}
+
+export async function addAttachment(
+  projectId: string,
+  taskId: string,
+  request: UploadTaskAttachmentRequest
+): Promise<TaskAttachment> {
+  return apiFetch<TaskAttachment>(`/api/projects/${projectId}/tasks/${taskId}/attachments`, {
+    method: 'POST',
+    body: JSON.stringify(request),
+  });
+}
+
+export async function deleteAttachment(
+  projectId: string,
+  taskId: string,
+  attachmentId: string
+): Promise<void> {
+  return apiFetch<void>(
+    `/api/projects/${projectId}/tasks/${taskId}/attachments/${attachmentId}`,
+    { method: 'DELETE' }
+  );
+}
+
+// ---------- Templates ----------
+
+export async function getTemplates(projectId: string): Promise<TaskTemplate[]> {
+  return apiFetch<TaskTemplate[]>(`/api/projects/${projectId}/templates`);
+}
+
+export async function createTemplate(
+  projectId: string,
+  request: CreateTaskTemplateRequest
+): Promise<TaskTemplate> {
+  return apiFetch<TaskTemplate>(`/api/projects/${projectId}/templates`, {
+    method: 'POST',
+    body: JSON.stringify(request),
+  });
+}
+
+export async function updateTemplate(
+  projectId: string,
+  templateId: string,
+  request: UpdateTaskTemplateRequest
+): Promise<TaskTemplate> {
+  return apiFetch<TaskTemplate>(`/api/projects/${projectId}/templates/${templateId}`, {
+    method: 'PUT',
+    body: JSON.stringify(request),
+  });
+}
+
+export async function deleteTemplate(projectId: string, templateId: string): Promise<void> {
+  return apiFetch<void>(`/api/projects/${projectId}/templates/${templateId}`, { method: 'DELETE' });
+}
+
+export async function instantiateTemplate(
+  projectId: string,
+  templateId: string,
+  request: { titleOverride?: string; dueDate?: string | null; assigneeIds?: string[] }
+): Promise<TaskItem> {
+  return apiFetch<TaskItem>(`/api/projects/${projectId}/templates/${templateId}/instantiate`, {
+    method: 'POST',
+    body: JSON.stringify(request),
+  });
+}
+
+// ---------- Recurring tasks ----------
+
+export async function getRecurringRules(projectId: string): Promise<{
+  id: string;
+  taskItemId: string;
+  frequency: RecurrenceFrequency;
+  interval: number;
+  endsAt: string | null;
+  maxOccurrences: number | null;
+  occurrencesCreated: number;
+  isActive: boolean;
+  createdAt: string;
+}[]> {
+  return apiFetch(`/api/projects/${projectId}/recurring-tasks`);
+}
+
+export async function createRecurringRule(
+  projectId: string,
+  taskId: string,
+  request: CreateRecurringTaskRuleRequest
+): Promise<{
+  id: string;
+  taskItemId: string;
+  frequency: RecurrenceFrequency;
+  interval: number;
+  endsAt: string | null;
+  maxOccurrences: number | null;
+  occurrencesCreated: number;
+  isActive: boolean;
+  createdAt: string;
+}> {
+  return apiFetch(`/api/projects/${projectId}/recurring-tasks/tasks/${taskId}`, {
+    method: 'POST',
+    body: JSON.stringify(request),
+  });
+}
+
+export async function updateRecurringRule(
+  projectId: string,
+  ruleId: string,
+  request: UpdateRecurringTaskRuleRequest
+): Promise<{
+  id: string;
+  taskItemId: string;
+  frequency: RecurrenceFrequency;
+  interval: number;
+  endsAt: string | null;
+  maxOccurrences: number | null;
+  occurrencesCreated: number;
+  isActive: boolean;
+  createdAt: string;
+}> {
+  return apiFetch(`/api/projects/${projectId}/recurring-tasks/${ruleId}`, {
+    method: 'PUT',
+    body: JSON.stringify(request),
+  });
+}
+
+export async function deleteRecurringRule(projectId: string, ruleId: string): Promise<void> {
+  return apiFetch<void>(`/api/projects/${projectId}/recurring-tasks/${ruleId}`, {
+    method: 'DELETE',
+  });
+}
+

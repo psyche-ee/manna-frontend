@@ -5,6 +5,7 @@ import { useAuth } from '../auth';
 import { useProjects } from '../projects';
 import { formatDateTime } from '../format';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { BrandLogo } from '../components/BrandLogo';
 import type { AcceptedInvitation, InvitationPreview } from '../types';
 import {
   Button,
@@ -101,7 +102,7 @@ export default function InvitationAccept() {
       <div className="w-full max-w-lg">
         <div className="relative mb-4 text-center">
           <Link to={session ? '/dashboard' : '/login'} className="inline-flex items-center">
-            <img src="/logo.png" alt="ManNa" className="mx-auto h-16 w-auto" />
+            <BrandLogo className="mx-auto h-16 w-auto" />
           </Link>
           <div className="absolute right-0 top-1/2 -translate-y-1/2">
             <ThemeToggle />

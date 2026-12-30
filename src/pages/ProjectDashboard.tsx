@@ -1,171 +1,217 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ListChecks, ShieldCheck, Users } from 'lucide-react';
-import { apiFetch, errorMessage } from '../api';
 import { useProjects } from '../projects';
+import { apiFetch, errorMessage } from '../api';
 import { formatDate } from '../format';
-import type { TaskItem, TaskPage, TaskStatus } from '../types';
+import type { TaskItem, TaskStatus } from '../types';
 import {
-  Button,
   Card,
   EmptyState,
   ErrorBanner,
   PageHeader,
-  RoleBadge,
   Spinner,
   TaskStatusBadge,
 } from '../components/ui';
 
-const statusOrder: TaskStatus[] = [
-  'Pending',
-  'InProgress',
-  'ForReview',
-  'Blocked',
-  'Completed',
-  'Cancelled',
-];
+const statusColors: Record<TaskStatus, string> = {
+  Pending: 'border-border bg-muted text-muted-foreground',
+  InProgress: 'border-foreground/15 bg-secondary text-foreground',
+  ForReview: 'border-foreground/20 bg-accent text-foreground',
+  Blocked: 'border-foreground/30 bg-foreground/10 text-foreground',
+  Completed: 'border-primary/20 bg-primary text-primary-foreground',
+  Cancelled: 'border-border bg-transparent text-muted-foreground',
+};
+
+interface StatCard {
+  title: string;
+  value: string | number;
+  subtitle: string;
+  color: string;
+}
 
 export default function ProjectDashboard() {
-  const navigate = useNavigate();
   const { activeProject } = useProjects();
-  const [tasks, setTasks] = useState<TaskItem[]>([]);
+
+  const [report, setReport] = useState<{
+    totalTasks: number;
+    completedTasks: number;
+    inProgressTasks: number;
+    overdueTasks: number;
+    blockedTasks: number;
+    completionRate: number;
+    tasksByStatus: Record<string, number>;
+    tasksByPriority: Record<string, number>;
+    recentlyCompleted: TaskItem[];
+    overdue: TaskItem[];
+  } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   const project = activeProject;
+  const projectId = project?.id;
 
   useEffect(() => {
-    if (!project) return;
-
-    let cancelled = false;
+    if (!projectId) return;
     setLoading(true);
-    setError('');
-
-    apiFetch<TaskPage>(`/api/projects/${project.id}/tasks`)
-      .then((data) => {
-        if (!cancelled) setTasks(data.items);
-      })
-      .catch((err) => {
-        if (!cancelled) setError(errorMessage(err));
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [project]);
+    apiFetch<{
+      totalTasks: number;
+      completedTasks: number;
+      inProgressTasks: number;
+      overdueTasks: number;
+      blockedTasks: number;
+      completionRate: number;
+      tasksByStatus: Record<string, number>;
+      tasksByPriority: Record<string, number>;
+      recentlyCompleted: TaskItem[];
+      overdue: TaskItem[];
+    }>(`/api/projects/${projectId}/tasks/report`)
+      .then(setReport)
+      .catch((err) => setError(errorMessage(err)))
+      .finally(() => setLoading(false));
+  }, [projectId]);
 
   if (!project) return null;
+  if (loading) return <Spinner label="Loading dashboard..." />;
+  if (error) return <ErrorBanner message={error} />;
+  if (!report) return <EmptyState title="No data" description="Unable to load project report." />;
 
-  const canManage = project.currentUserRole === 'Admin' || project.currentUserRole === 'Manager';
-  const isAdmin = project.currentUserRole === 'Admin';
-  const counts = statusOrder.map((status) => ({
-    status,
-    count: tasks.filter((task) => task.status === status).length,
-  }));
-  const recentTasks = tasks.slice(0, 5);
+  const statCards: StatCard[] = [
+    {
+      title: 'Total tasks',
+      value: report.totalTasks,
+      subtitle: 'Active tasks in this project',
+      color: 'border-border bg-muted text-muted-foreground',
+    },
+    {
+      title: 'Completed',
+      value: report.completedTasks,
+      subtitle: 'Finished and approved',
+      color: 'border-primary/20 bg-primary text-primary-foreground',
+    },
+    {
+      title: 'In progress',
+      value: report.inProgressTasks,
+      subtitle: 'Currently being worked on',
+      color: 'border-foreground/15 bg-secondary text-foreground',
+    },
+    {
+      title: 'Overdue',
+      value: report.overdueTasks,
+      subtitle: 'Past due date and not completed',
+      color: 'border-destructive bg-destructive text-destructive-foreground',
+    },
+    {
+      title: 'Blocked',
+      value: report.blockedTasks,
+      subtitle: 'Blocked and waiting',
+      color: 'border-foreground/30 bg-foreground/10 text-foreground',
+    },
+    {
+      title: 'Completion rate',
+      value: `${report.completionRate.toFixed(0)}%`,
+      subtitle: 'Completed ÷ total',
+      color: 'border-foreground/20 bg-accent text-foreground',
+    },
+  ];
 
   return (
     <div>
       <PageHeader
-        title={project.name}
-        description={project.description ?? 'Project overview and quick actions.'}
-        actions={(
-          <>
-            {canManage && (
-              <Button onClick={() => navigate('/tasks?create=1')}>New task</Button>
-            )}
-            {isAdmin && (
-              <Button variant="secondary" onClick={() => navigate('/invitations')}>
-                Invite people
-              </Button>
-            )}
-          </>
-        )}
+        title="Project Dashboard"
+        description={`Reporting for ${project.name}.`}
       />
-
-      <div className="mb-6 grid gap-4 sm:grid-cols-3">
-        <Card className="flex flex-row items-center gap-4">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
-            <ShieldCheck className="size-5" />
-          </span>
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Your role</p>
-            <div className="mt-1"><RoleBadge role={project.currentUserRole} /></div>
-          </div>
-        </Card>
-        <Card className="flex flex-row items-center gap-4">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-foreground/[0.06] text-foreground">
-            <Users className="size-5" />
-          </span>
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Active members</p>
-            <p className="mt-0.5 text-2xl font-semibold tracking-tight text-foreground">{project.activeMemberCount}</p>
-          </div>
-        </Card>
-        <Card className="flex flex-row items-center gap-4">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-foreground/[0.06] text-foreground">
-            <ListChecks className="size-5" />
-          </span>
-          <div>
-            <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Tasks</p>
-            <p className="mt-0.5 text-2xl font-semibold tracking-tight text-foreground">{project.taskCount}</p>
-          </div>
-        </Card>
-      </div>
 
       <ErrorBanner message={error} />
 
-      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
-        <Card>
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-semibold text-foreground">Recent tasks</h2>
-            <Link to="/tasks" className="text-sm font-medium text-primary hover:underline">
-              View all
-            </Link>
-          </div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {statCards.map((card) => (
+          <Card key={card.title} className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-xs text-muted-foreground">{card.title}</p>
+                <p className="text-2xl font-semibold text-foreground">{card.value}</p>
+                <p className="text-xs text-muted-foreground">{card.subtitle}</p>
+              </div>
+              <div className={`w-8 h-8 rounded flex items-center justify-center ${card.color}`}>
+                <span className="text-[10px]">{card.title.charAt(0)}</span>
+              </div>
+            </div>
+          </Card>
+        ))}
+      </div>
 
-          {loading ? (
-            <Spinner label="Loading tasks..." />
-          ) : recentTasks.length === 0 ? (
-            <EmptyState
-              title="No tasks yet"
-              description={canManage
-                ? 'Create the first task and assign it to a project member.'
-                : 'There are no tasks in this project yet.'}
-              action={canManage ? <Button onClick={() => navigate('/tasks?create=1')}>Create task</Button> : undefined}
-            />
-          ) : (
-            <ul className="divide-y divide-border">
-              {recentTasks.map((task) => (
-                <li key={task.id} className="py-3">
-                  <Link to={`/tasks/${task.id}`} className="flex flex-wrap items-center justify-between gap-2 hover:text-primary">
-                    <div className="min-w-0">
-                      <p className="truncate font-medium text-foreground">{task.title}</p>
-                      <p className="text-xs text-muted-foreground">Created {formatDate(task.createdAt)}</p>
-                    </div>
-                    <TaskStatusBadge status={task.status} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
+      <div className="mt-8 grid gap-6 sm:grid-cols-2">
+        <Card>
+          <h2 className="mb-4 text-lg font-semibold text-foreground">Tasks by status</h2>
+          <div className="space-y-2">
+            {['Pending', 'InProgress', 'ForReview', 'Blocked', 'Completed', 'Cancelled'].map((status) => {
+              const count = report.tasksByStatus[status as TaskStatus] ?? 0;
+              return (
+                <div key={status} className="flex items-center justify-between py-1.5 text-sm">
+                  <span className="text-muted-foreground">{status}</span>
+                  <span className={`font-medium ${statusColors[status as TaskStatus]}`}>{count}</span>
+                </div>
+              );
+            })}
+          </div>
         </Card>
 
-        <Card>
-          <h2 className="mb-4 text-base font-semibold text-foreground">Status breakdown</h2>
-          <dl className="space-y-3">
-            {counts.map(({ status, count }) => (
-              <div key={status} className="flex items-center justify-between gap-3">
-                <dt><TaskStatusBadge status={status} /></dt>
-                <dd className="text-sm font-semibold text-foreground">{count}</dd>
-              </div>
-            ))}
-          </dl>
+        <Card className="hidden md:block">
+          <h2 className="mb-4 text-lg font-semibold text-foreground">Tasks by priority</h2>
+          <div className="space-y-2">
+            {['Urgent', 'High', 'Medium', 'Low'].map((priority) => {
+              const count = report.tasksByPriority[priority] ?? 0;
+              return (
+                <div key={priority} className="flex items-center justify-between py-1.5 text-sm">
+                  <span className="text-muted-foreground">{priority}</span>
+                  <span className="font-medium">{count}</span>
+                </div>
+              );
+            })}
+          </div>
         </Card>
       </div>
+
+      {report.overdue.length > 0 && (
+        <Card className="mt-8">
+          <h2 className="mb-4 text-lg font-semibold text-foreground">Overdue tasks</h2>
+          <ul className="space-y-2">
+            {report.overdue.map((task) => (
+              <li key={task.id} className="px-4 py-2 rounded-lg border border-destructive/20 bg-destructive/5">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-semibold text-foreground">{task.title}</h3>
+                    <p className="text-xs text-muted-foreground">
+                      Due {formatDate(task.dueDate)}
+                    </p>
+                  </div>
+                  <TaskStatusBadge status={task.status} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {report.recentlyCompleted.length > 0 && (
+        <Card className="mt-8">
+          <h2 className="mb-4 text-lg font-semibold text-foreground">Recently completed</h2>
+          <ul className="space-y-2">
+            {report.recentlyCompleted.map((task) => (
+              <li key={task.id} className="px-4 py-2 rounded-lg border border-primary/20 bg-primary/5">
+                <div className="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 className="text-sm font-semibold text-foreground">{task.title}</h3>
+                    <p className="text-xs text-muted-foreground">
+                      Completed {formatDate(task.completedAt)}
+                    </p>
+                  </div>
+                  <TaskStatusBadge status={task.status} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
     </div>
   );
 }

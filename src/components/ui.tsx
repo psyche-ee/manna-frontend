@@ -31,7 +31,7 @@ const buttonVariants: Record<ButtonVariant, 'default' | 'outline' | 'destructive
 };
 
 const buttonTone: Record<ButtonVariant, string> = {
-  primary: 'shadow-sm shadow-primary/20',
+  primary: 'shadow-sm shadow-brand/20 bg-brand text-brand-foreground hover:bg-brand/90',
   secondary: 'border-primary/15 bg-background text-primary hover:bg-primary/5 hover:text-primary',
   danger: 'bg-destructive text-white hover:bg-destructive/90',
   ghost: 'text-muted-foreground',
@@ -101,7 +101,7 @@ export function SuccessBanner({ message }: { message: string }) {
       className="mb-4 flex items-start gap-2.5 rounded-lg border border-foreground/15 bg-foreground/[0.03] px-3.5 py-3 text-sm text-foreground"
       role="status"
     >
-      <CheckCircle2 className="mt-0.5 size-4 shrink-0" />
+      <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-brand" />
       <span>{message}</span>
     </div>
   );
@@ -140,7 +140,7 @@ export function EmptyState({
 }) {
   return (
     <div className="rounded-xl border border-dashed border-border bg-card/60 px-6 py-12 text-center">
-      <div className="mx-auto mb-3 grid size-11 place-items-center rounded-full bg-primary/10 text-primary">
+      <div className="mx-auto mb-3 grid size-11 place-items-center rounded-full bg-brand/10 text-brand">
         <Inbox className="size-5" />
       </div>
       <h3 className="text-base font-semibold text-foreground">{title}</h3>
@@ -151,7 +151,7 @@ export function EmptyState({
 }
 
 const roleStyles: Record<ProjectRole, string> = {
-  Admin: 'border-primary/20 bg-primary/10 text-primary',
+  Admin: 'border-brand/20 bg-brand/10 text-brand',
   Manager: 'border-foreground/15 bg-foreground/[0.06] text-foreground',
   Member: 'border-border bg-muted text-muted-foreground',
 };
@@ -167,9 +167,9 @@ export function RoleBadge({ role }: { role: ProjectRole }) {
 const taskStatusStyles: Record<TaskStatus, string> = {
   Pending: 'border-border bg-muted text-muted-foreground',
   InProgress: 'border-foreground/15 bg-secondary text-foreground',
-  ForReview: 'border-foreground/20 bg-accent text-foreground',
+  ForReview: 'border-brand/20 bg-brand/10 text-brand',
   Blocked: 'border-foreground/30 bg-foreground/10 text-foreground',
-  Completed: 'border-primary/20 bg-primary text-primary-foreground',
+  Completed: 'border-brand/20 bg-brand text-brand-foreground',
   Cancelled: 'border-border bg-transparent text-muted-foreground',
 };
 
@@ -197,7 +197,7 @@ export function TaskStatusBadge({ status }: { status: TaskStatus }) {
 
 const invitationStatusStyles: Record<InvitationStatus, string> = {
   Pending: 'border-border bg-muted text-muted-foreground',
-  Accepted: 'border-primary/20 bg-primary text-primary-foreground',
+  Accepted: 'border-brand/20 bg-brand text-brand-foreground',
   Declined: 'border-border bg-muted text-muted-foreground',
   Expired: 'border-border bg-transparent text-muted-foreground',
   Revoked: 'border-foreground/20 bg-foreground/[0.06] text-foreground',

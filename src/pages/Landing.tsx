@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../auth';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { BrandLogo } from '../components/BrandLogo';
 import { Avatar, AvatarFallback } from '../components/ui/avatar';
 import { Badge } from '../components/ui/badge';
 import { buttonVariants } from '../components/ui/button';
@@ -86,33 +87,35 @@ const steps = [
 function Brand() {
   return (
     <Link to="/" className="inline-flex items-center">
-      <img src="/logo.png" alt="ManNa" className="h-12 w-auto sm:h-14" />
+      <BrandLogo className="h-12 w-auto sm:h-14" />
     </Link>
   );
 }
 
 function AppPreview() {
   return (
-    <div className="relative mx-auto w-full max-w-xl">
+    <div className="relative mx-auto w-full max-w-xl px-4 sm:px-6 lg:px-8">
       <div className="absolute -inset-8 rounded-[2.5rem] bg-gradient-to-tr from-foreground/10 via-foreground/[0.04] to-foreground/10 blur-3xl" />
       <Card className="relative gap-0 overflow-hidden p-0 shadow-2xl shadow-primary/10 ring-border/70">
-        <div className="flex items-center gap-2 border-b bg-muted/40 px-4 py-3">
+        <div className="flex items-center gap-2 border-b bg-muted/40 px-4 py-3 sm:px-5">
           <span className="size-2.5 rounded-full bg-foreground/25" />
           <span className="size-2.5 rounded-full bg-foreground/15" />
           <span className="size-2.5 rounded-full bg-foreground/35" />
-          <span className="ml-3 rounded-md bg-background px-2 py-0.5 text-[11px] text-muted-foreground ring-1 ring-border/70">
-            app.manna.dev
+          <span className="ml-3 rounded-md bg-background px-2 py-0.5 text-[10px] sm:text-[11px] text-muted-foreground ring-1 ring-border/70">
+            manna-frontend-pink.vercel.app
           </span>
         </div>
 
-        <div className="grid grid-cols-[138px_1fr] sm:grid-cols-[164px_1fr]">
-          <div className="hidden border-r bg-sidebar p-3 sm:block">
-            <div className="mb-5 flex items-center px-1">
-              <img src="/logo.png" alt="ManNa" className="h-8 w-auto" />
+        <div className="grid grid-cols-1 lg:grid-cols-[164px_1fr] gap-0">
+          <div className="border-r border-sidebar-border bg-sidebar p-3 sm:p-4 lg:p-3">
+            <div className="mb-4 flex items-center px-2">
+              <BrandLogo className="h-7 sm:h-8 w-auto" />
             </div>
 
             <div className="mb-4 rounded-lg border border-sidebar-border bg-background px-2 py-2">
-              <p className="text-[9px] font-medium uppercase tracking-wider text-muted-foreground">Project</p>
+              <p className="text-[9px] font-medium uppercase tracking-wider text-muted-foreground">
+                Project
+              </p>
               <p className="truncate text-xs font-semibold">Website redesign</p>
             </div>
 
@@ -127,7 +130,7 @@ function AppPreview() {
                   key={label}
                   className={cn(
                     'flex items-center gap-2 rounded-md px-2 py-1.5',
-                    active ? 'bg-primary/10 font-medium text-primary' : 'text-muted-foreground',
+                    active ? 'bg-brand/10 font-medium text-brand' : 'text-muted-foreground',
                   )}
                 >
                   <Icon className="size-3.5" />
@@ -137,29 +140,31 @@ function AppPreview() {
             </div>
           </div>
 
-          <div className="p-4 sm:p-5">
-            <div className="mb-4 flex items-start justify-between gap-3">
+          <div className="p-3 sm:p-4 lg:p-5">
+            <div className="mb-3 sm:mb-4 flex items-start justify-between gap-3">
               <div>
-                <p className="text-sm font-semibold">Website redesign</p>
-                <p className="text-[11px] text-muted-foreground">Project overview and quick actions.</p>
+                <p className="text-sm sm:text-base font-semibold">Website redesign</p>
+                <p className="text-[10px] sm:text-[11px] text-muted-foreground">
+                  Project overview and quick actions.
+                </p>
               </div>
               <RoleBadge role="Admin" />
             </div>
 
-            <div className="mb-4 grid grid-cols-3 gap-2">
+            <div className="mb-3 sm:mb-4 grid grid-cols-3 gap-2 sm:gap-2">
               {[
                 { label: 'Members', value: '8' },
                 { label: 'Tasks', value: '24' },
-                { label: 'On track', value: '87%' },
-              ].map(({ label, value }) => (
-                <div key={label} className="rounded-lg border bg-card px-2.5 py-2">
+                { label: 'On track', value: '87%', valueClass: 'text-brand' },
+              ].map(({ label, value, valueClass }) => (
+                <div key={label} className="rounded-lg border bg-card px-2 sm:px-2.5 py-2">
                   <p className="text-[9px] text-muted-foreground">{label}</p>
-                  <p className="text-sm font-semibold">{value}</p>
+                  <p className={`text-xs sm:text-sm font-semibold ${valueClass ?? ''}`}>{value}</p>
                 </div>
               ))}
             </div>
 
-            <div className="space-y-2">
+            <div className="space-y-2 sm:space-y-2">
               {[
                 { title: 'Polish onboarding flow', status: 'InProgress' as const, initials: 'AL' },
                 { title: 'Review design tokens', status: 'ForReview' as const, initials: 'GH' },
@@ -169,30 +174,32 @@ function AppPreview() {
                   key={title}
                   className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2"
                 >
-                  <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary/10 text-[9px] font-bold text-primary">
+                  <span className="grid size-5 sm:size-6 shrink-0 place-items-center rounded-full bg-primary/10 text-[8px] sm:text-[9px] font-bold text-primary">
                     {initials}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-xs font-medium">{title}</span>
+                  <span className="min-w-0 flex-1 truncate text-xs sm:text-xs font-medium">{title}</span>
                   <TaskStatusBadge status={status} />
                 </div>
               ))}
             </div>
 
-            <div className="mt-4 flex items-center gap-2 rounded-lg bg-primary/5 px-3 py-2 text-[11px] text-primary">
-              <MessageSquare className="size-3.5" />
+            <div className="mt-3 sm:mt-4 flex items-center gap-2 rounded-lg bg-primary/5 px-3 py-2 text-[10px] sm:text-[11px] text-primary">
+              <MessageSquare className="size-3 sm:size-3.5" />
               3 new comments on this project
             </div>
           </div>
         </div>
       </Card>
 
-      <div className="absolute -bottom-5 -left-3 hidden items-center gap-2 rounded-xl border bg-background px-3 py-2 shadow-lg shadow-primary/10 sm:flex">
-        <span className="grid size-7 place-items-center rounded-full bg-foreground/10 text-foreground">
-          <CheckCircle2 className="size-4" />
+      <div className="absolute -bottom-5 -left-1 sm:-left-3 md:-left-5 items-center gap-2 rounded-xl border bg-background px-2 sm:px-3 py-1.5 sm:py-2 shadow-lg shadow-primary/10 flex">
+        <span className="grid size-5 sm:size-7 place-items-center rounded-full bg-foreground/10 text-foreground">
+          <CheckCircle2 className="size-3 sm:size-4" />
         </span>
-        <div>
-          <p className="text-[10px] font-medium text-muted-foreground">Invitation accepted</p>
-          <p className="text-xs font-semibold">Manager · Website redesign</p>
+        <div className="hidden sm:flex flex-col">
+          <p className="text-[10px] sm:text-xs font-medium text-muted-foreground">
+            Invitation accepted
+          </p>
+          <p className="text-[9px] sm:text-xs font-semibold">Manager · Website redesign</p>
         </div>
       </div>
     </div>
@@ -371,13 +378,13 @@ export default function Landing() {
           </div>
         </section>
 
-        <section id="workflow" className="border-y bg-primary text-primary-foreground">
+        <section id="workflow" className="border-y bg-muted/50">
           <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
             <div className="max-w-2xl">
-              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-primary-foreground/70">
+              <p className="text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground/70">
                 From idea to done
               </p>
-              <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl text-foreground">
                 Three steps to a calmer project.
               </h2>
             </div>
@@ -386,36 +393,38 @@ export default function Landing() {
               {steps.map(({ number, title, description }) => (
                 <div
                   key={number}
-                  className="rounded-2xl border border-white/15 bg-white/5 p-5 backdrop-blur-sm"
+                  className="rounded-2xl border border-border bg-card p-5 backdrop-blur-sm"
                 >
-                  <p className="text-sm font-semibold text-primary-foreground/70">{number}</p>
-                  <h3 className="mt-3 text-lg font-semibold">{title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-primary-foreground/70">{description}</p>
+                  <p className="text-sm font-semibold text-muted-foreground">{number}</p>
+                  <h3 className="mt-3 text-lg font-semibold text-foreground">{title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">{description}</p>
                 </div>
               ))}
             </div>
 
-            <div className="mt-12 flex flex-col items-start justify-between gap-6 rounded-2xl border border-white/15 bg-white/5 p-6 backdrop-blur-sm sm:flex-row sm:items-center">
+            <div className="mt-12 flex flex-col items-start justify-between gap-6 rounded-2xl border border-border bg-card p-6 backdrop-blur-sm sm:flex-row sm:items-center">
               <div className="flex items-center gap-4">
-                <div className="flex -space-x-2">
+                <div className="flex -space-x-1">
                   {['AL', 'GH', 'AT', 'MK'].map((initials) => (
-                    <Avatar key={initials} className="ring-2 ring-primary">
-                      <AvatarFallback className="bg-white/15 text-xs font-semibold text-white">
+                    <Avatar key={initials} className="ring-2 ring-background">
+                      <AvatarFallback className="bg-primary text-xs font-semibold text-primary-foreground">
                         {initials}
                       </AvatarFallback>
                     </Avatar>
                   ))}
                 </div>
                 <div>
-                  <p className="font-semibold">Ready when your team is.</p>
-                  <p className="text-sm text-primary-foreground/70">Create a project and invite your first collaborator.</p>
+                  <p className="font-semibold text-foreground">Ready when your team is.</p>
+                  <p className="text-sm text-muted-foreground">
+                    Create a project and invite your first collaborator.
+                  </p>
                 </div>
               </div>
               <Link
                 to={primaryTarget}
                 className={cn(
                   buttonVariants({ size: 'lg' }),
-                  'h-11 bg-white px-5 text-base text-primary hover:bg-white/90',
+                  'h-11 bg-primary px-5 text-base text-primary-foreground hover:bg-primary/90',
                 )}
               >
                 {session ? 'Open workspace' : 'Get started free'}

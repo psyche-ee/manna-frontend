@@ -41,6 +41,7 @@
   --color-background: var(--background);
   --color-brand: var(--brand);
   --color-brand-soft: var(--brand-soft);
+  --color-brand-foreground: var(--brand-foreground);
   --color-golden: var(--golden);
   --color-bg-soft: var(--background-soft);
   --radius-sm: calc(var(--radius) * 0.6);
@@ -87,8 +88,9 @@
   --sidebar-accent-foreground: #171717;
   --sidebar-border: #ebebeb;
   --sidebar-ring: #525252;
-  --brand: #171717;
-  --brand-soft: #f0f0f0;
+  --brand: #0D9488;
+  --brand-soft: #e8f6f4;
+  --brand-foreground: #ffffff;
   --golden: #737373;
 }
 
@@ -126,8 +128,9 @@
   --sidebar-accent-foreground: #fafafa;
   --sidebar-border: rgb(255 255 255 / 10%);
   --sidebar-ring: #d4d4d4;
-  --brand: #e5e5e5;
-  --brand-soft: #262626;
+  --brand: #0D9488;
+  --brand-soft: #14332f;
+  --brand-foreground: #ffffff;
   --golden: #a3a3a3;
 }
 

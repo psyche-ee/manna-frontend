@@ -29,6 +29,11 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       'content',
       preference === 'dark' ? '#141414' : '#171717',
     );
+
+    const favicon = document.getElementById('favicon');
+    if (favicon) {
+      favicon.setAttribute('href', preference === 'dark' ? '/logo-dark.svg' : '/logo.svg');
+    }
   }, [preference]);
 
   const setTheme = useCallback((value: ThemePreference) => {

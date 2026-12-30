@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { apiFetch, errorMessage } from '../api';
+import { apiFetch, errorMessage, getLabels } from '../api';
 import { useProjects } from '../projects';
 import { formatDate } from '../format';
-import type { TaskItem, TaskPage, TaskStatus } from '../types';
+import type { TaskItem, TaskPage, TaskPriority, TaskStatus } from '../types';
 import {
   Button,
   Card,
@@ -27,8 +27,10 @@ const allStatuses: TaskStatus[] = [
   'Cancelled',
 ];
 
+const allPriorities: TaskPriority[] = ['Low', 'Medium', 'High', 'Urgent'];
+
 type StatusFilter = TaskStatus | 'All';
-type SortOption = 'newest' | 'due' | 'title';
+type SortOption = 'newest' | 'due' | 'title' | 'priority';
 
 const PAGE_SIZE = 8;
 
@@ -41,12 +43,17 @@ export default function Tasks() {
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [labels, setLabels] = useState<{ id: string; name: string; color: string }[]>([]);
+  const [labelsLoading, setLabelsLoading] = useState(false);
 
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
+  const [priorityFilter, setPriorityFilter] = useState<TaskPriority | 'All'>('All');
+  const [selectedLabelIds, setSelectedLabelIds] = useState<string[]>([]);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [sortBy, setSortBy] = useState<SortOption>('newest');
   const [onlyMine, setOnlyMine] = useState(false);
+  const [includeArchived, setIncludeArchived] = useState(false);
   const [page, setPage] = useState(1);
 
   const project = activeProject;
@@ -55,11 +62,27 @@ export default function Tasks() {
 
   useEffect(() => {
     setStatusFilter('All');
+    setPriorityFilter('All');
+    setSelectedLabelIds([]);
     setSearch('');
     setDebouncedSearch('');
     setSortBy('newest');
     setOnlyMine(false);
+    setIncludeArchived(false);
     setPage(1);
+  }, [projectId]);
+
+  useEffect(() => {
+    if (!projectId) return;
+    setLabelsLoading(true);
+    getLabels(projectId)
+      .then((loadedLabels) => {
+        setLabels(loadedLabels.map((l) => ({ id: l.id, name: l.name, color: l.color })));
+      })
+      .catch(() => {
+        setLabels([]);
+      })
+      .finally(() => setLabelsLoading(false));
   }, [projectId]);
 
   useEffect(() => {
@@ -80,8 +103,11 @@ export default function Tasks() {
     });
 
     if (statusFilter !== 'All') params.set('status', statusFilter);
+    if (priorityFilter !== 'All') params.set('priority', priorityFilter);
+    if (selectedLabelIds.length > 0) params.set('labelIds', selectedLabelIds.join(','));
     if (debouncedSearch) params.set('search', debouncedSearch);
     if (onlyMine) params.set('onlyMine', 'true');
+    if (includeArchived) params.set('includeArchived', 'true');
 
     setLoading(true);
     setError('');
@@ -103,7 +129,7 @@ export default function Tasks() {
     } finally {
       if (!signal.aborted) setLoading(false);
     }
-  }, [projectId, page, statusFilter, sortBy, onlyMine, debouncedSearch]);
+  }, [projectId, page, statusFilter, priorityFilter, selectedLabelIds, sortBy, onlyMine, includeArchived, debouncedSearch]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -112,7 +138,13 @@ export default function Tasks() {
     return () => controller.abort();
   }, [loadTasks]);
 
-  const hasActiveFilters = statusFilter !== 'All' || onlyMine || search.trim().length > 0;
+  const hasActiveFilters =
+    statusFilter !== 'All' ||
+    priorityFilter !== 'All' ||
+    selectedLabelIds.length > 0 ||
+    onlyMine ||
+    includeArchived ||
+    search.trim().length > 0;
 
   const updateFilter = (next: () => void) => {
     next();
@@ -123,8 +155,21 @@ export default function Tasks() {
     updateFilter(() => {
       setSearch('');
       setStatusFilter('All');
+      setPriorityFilter('All');
+      setSelectedLabelIds([]);
       setOnlyMine(false);
+      setIncludeArchived(false);
     });
+  };
+
+  const priorityLabel = (p: TaskPriority): string => {
+    switch (p) {
+      case 'Low': return 'Low';
+      case 'Medium': return 'Medium';
+      case 'High': return 'High';
+      case 'Urgent': return 'Urgent';
+      default: return p;
+    }
   };
 
   if (!project) return null;
@@ -165,6 +210,40 @@ export default function Tasks() {
                 ))}
               </Select>
             </Field>
+            <Field label="Priority" htmlFor="task-priority-filter">
+              <Select
+                id="task-priority-filter"
+                value={priorityFilter}
+                onChange={(event) => updateFilter(() => setPriorityFilter(event.target.value as TaskPriority | 'All'))}
+                className="w-auto min-w-44"
+              >
+                <option value="All">All priorities</option>
+                {allPriorities.map((p) => (
+                  <option key={p} value={p}>{priorityLabel(p)}</option>
+                ))}
+              </Select>
+            </Field>
+            <Field label="Labels" htmlFor="task-label-filter">
+              <Select
+                id="task-label-filter"
+                multiple
+                size={Math.min(labels.length + 1, 5)}
+                value={selectedLabelIds}
+                onChange={(event) => {
+                  const vals = Array.from(event.target.selectedOptions).map((o) => o.value);
+                  setSelectedLabelIds(vals);
+                }}
+                className="w-auto min-w-44"
+              >
+                <option value="">All labels</option>
+                {labels.map((label) => (
+                  <option key={label.id} value={label.id} style={{ color: label.color }}>
+                    {label.name}
+                  </option>
+                ))}
+              </Select>
+              {labelsLoading && <Spinner label="Loading labels..." />}
+            </Field>
             <Field label="Sort by" htmlFor="task-sort">
               <Select
                 id="task-sort"
@@ -175,6 +254,7 @@ export default function Tasks() {
                 <option value="newest">Newest first</option>
                 <option value="due">Due date</option>
                 <option value="title">Title (A-Z)</option>
+                <option value="priority">Priority</option>
               </Select>
             </Field>
             <label className="flex h-9 items-center gap-2 text-sm font-medium text-foreground/80">
@@ -186,6 +266,17 @@ export default function Tasks() {
               />
               Only my tasks
             </label>
+            {canManage && (
+              <label className="flex h-9 items-center gap-2 text-sm font-medium text-foreground/80">
+                <input
+                  type="checkbox"
+                  checked={includeArchived}
+                  onChange={(event) => updateFilter(() => setIncludeArchived(event.target.checked))}
+                  className="h-4 w-4 rounded border-input text-primary focus:ring-ring/40"
+                />
+                Show archived
+              </label>
+            )}
             {hasActiveFilters && (
               <Button
                 variant="ghost"
@@ -212,7 +303,7 @@ export default function Tasks() {
         <EmptyState
           title={hasActiveFilters ? 'No tasks match these filters' : 'No tasks yet'}
           description={hasActiveFilters
-            ? 'Try a different search, status, or clear the filters.'
+            ? 'Try a different search, status, priority, label, or clear the filters.'
             : (canManage
               ? 'Create the first task and assign it to a project member.'
               : 'There are no tasks in this project yet.')}
@@ -244,13 +335,35 @@ export default function Tasks() {
                             <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{task.description}</p>
                           )}
                           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                            <span>Created {formatDate(task.createdAt)}</span>
+                            <span className="hidden md:block">Created {formatDate(task.createdAt)}</span>
                             <span>Due {formatDate(task.dueDate)}</span>
                             <span>
+                              {task.priority !== 'Medium' && (
+                                <span className="font-medium">
+                                  {priorityLabel(task.priority)}
+                                </span>
+                              )}
                               {activeAssignments.length === 0
                                 ? 'Unassigned'
                                 : `Assigned to ${activeAssignments.map((assignment) => assignment.fullName).join(', ')}`}
                             </span>
+                            {task.labels.length > 0 && (
+                              <span className="hidden md:block flex gap-1">
+                                {task.labels.map((label) => (
+                                  <span
+                                    key={label.id}
+                                    className="text-[10px] font-medium px-1.5 py-0.5 rounded border"
+                                    style={{
+                                      borderColor: label.color,
+                                      color: label.color,
+                                      backgroundColor: `${label.color}20`,
+                                    }}
+                                  >
+                                    {label.name}
+                                  </span>
+                                ))}
+                              </span>
+                            )}
                           </div>
                         </div>
                         <TaskStatusBadge status={task.status} />

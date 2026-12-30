@@ -1,3 +1,5 @@
+import { BrandLogo } from './BrandLogo';
+
 export function AuthLoadingOverlay({
   label,
   description,
@@ -15,7 +17,7 @@ export function AuthLoadingOverlay({
         <div className="relative grid size-20 place-items-center">
           <span className="absolute inset-0 animate-ping rounded-full border border-primary/20 [animation-duration:1.8s]" />
           <span className="absolute inset-1.5 animate-spin rounded-full border-2 border-primary/15 border-t-primary [animation-duration:900ms]" />
-          <img src="/logo.png" alt="" className="size-10 rounded-lg object-contain" />
+          <BrandLogo className="size-10 rounded-lg object-contain" alt="" />
         </div>
         <p className="mt-4 text-sm font-semibold text-foreground">{label}</p>
         {description && (

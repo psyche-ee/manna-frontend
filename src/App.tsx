@@ -17,18 +17,23 @@ const Activity = lazy(() => import('./pages/Activity'));
 const Activate = lazy(() => import('./pages/Activate'));
 const AccountPassword = lazy(() => import('./pages/AccountPassword'));
 const AuthCallback = lazy(() => import('./pages/AuthCallback'));
+const CalendarView = lazy(() => import('./pages/CalendarView'));
 const ForgotPassword = lazy(() => import('./pages/ForgotPassword'));
-const InvitationAccept = lazy(() => import('./pages/InvitationAccept'));
 const Invitations = lazy(() => import('./pages/Invitations'));
+const InvitationAccept = lazy(() => import('./pages/InvitationAccept'));
+const KanbanBoard = lazy(() => import('./pages/KanbanBoard'));
+const LabelsPage = lazy(() => import('./pages/LabelsPage'));
 const Landing = lazy(() => import('./pages/Landing'));
 const Login = lazy(() => import('./pages/Login'));
 const Members = lazy(() => import('./pages/Members'));
+const MyTasks = lazy(() => import('./pages/MyTasks'));
 const Notifications = lazy(() => import('./pages/Notifications'));
 const ProjectCreate = lazy(() => import('./pages/ProjectCreate'));
 const ProjectDashboard = lazy(() => import('./pages/ProjectDashboard'));
 const ProjectSettings = lazy(() => import('./pages/ProjectSettings'));
 const Register = lazy(() => import('./pages/Register'));
 const ResetPassword = lazy(() => import('./pages/ResetPassword'));
+const TemplatesPage = lazy(() => import('./pages/TemplatesPage'));
 const TaskCreate = lazy(() => import('./pages/TaskCreate'));
 const TaskDetail = lazy(() => import('./pages/TaskDetail'));
 const Tasks = lazy(() => import('./pages/Tasks'));
@@ -65,12 +70,17 @@ export default function App() {
                     <Route path="/notifications" element={<Notifications />} />
                     <Route path="/projects/new" element={<ProjectCreate />} />
                     <Route path="/account/password" element={<AccountPassword />} />
+                    <Route path="/mytasks" element={<MyTasks />} />
 
                     <Route element={<RequireProject />}>
                       <Route path="/dashboard" element={<ProjectDashboard />} />
                       <Route path="/tasks" element={<Tasks />} />
+                      <Route path="/tasks/kanban" element={<KanbanBoard />} />
+                      <Route path="/tasks/calendar" element={<CalendarView />} />
                       <Route path="/tasks/:id" element={<TaskDetail />} />
                       <Route path="/members" element={<Members />} />
+                      <Route path="/labels" element={<LabelsPage />} />
+                      <Route path="/templates" element={<TemplatesPage />} />
 
                       <Route element={<RequireManagerOrAdmin />}>
                         <Route path="/tasks/new" element={<TaskCreate />} />

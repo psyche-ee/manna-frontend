@@ -170,47 +170,85 @@ export default function Invitations() {
         ) : invitations.length === 0 ? (
           <p className="p-5 text-sm text-muted-foreground">No invitations have been created for this project.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
-                <tr>
-                  <th className="px-5 py-3">Email</th>
-                  <th className="px-5 py-3">Role</th>
-                  <th className="px-5 py-3">Status</th>
-                  <th className="px-5 py-3">Invited by</th>
-                  <th className="px-5 py-3">Created</th>
-                  <th className="px-5 py-3">Expires</th>
-                  <th className="px-5 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {invitations.map((invitation) => (
-                  <tr key={invitation.id}>
-                    <td className="px-5 py-3 font-medium text-foreground">{invitation.email}</td>
-                    <td className="px-5 py-3"><RoleBadge role={invitation.role} /></td>
-                    <td className="px-5 py-3"><InvitationStatusBadge status={invitation.status} /></td>
-                    <td className="px-5 py-3 text-muted-foreground">{invitation.invitedByName}</td>
-                    <td className="px-5 py-3 text-muted-foreground">{formatDateTime(invitation.createdAt)}</td>
-                    <td className="px-5 py-3 text-muted-foreground">{formatDateTime(invitation.expiresAt)}</td>
-                    <td className="px-5 py-3 text-right">
-                      {invitation.status === 'Pending' ? (
-                        <Button
-                          variant="danger"
-                          onClick={() => void handleRevoke(invitation)}
-                          disabled={revokingId === invitation.id}
-                          className="px-3 py-1.5 text-xs"
-                        >
-                          {revokingId === invitation.id ? 'Revoking...' : 'Revoke'}
-                        </Button>
-                      ) : (
-                        <span className="text-xs text-muted-foreground/60">—</span>
-                      )}
-                    </td>
+          <>
+            {/* Mobile: invitation cards (necessary info only) */}
+            <div className="md:hidden space-y-2">
+              {invitations.map((invitation) => (
+                <div key={invitation.id} className="rounded-lg border border-border p-3">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-medium text-foreground">{invitation.email}</p>
+                      <p className="text-xs text-muted-foreground">
+                        Invited by {invitation.invitedByName}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-medium"><RoleBadge role={invitation.role} /></span>
+                      <span className="text-xs font-medium"><InvitationStatusBadge status={invitation.status} /></span>
+                    </div>
+                  </div>
+                  <div className="mt-2 sm:mt-0 flex items-center gap-2 text-xs text-muted-foreground">
+                    <span>Created {formatDateTime(invitation.createdAt)}</span>
+                    <span>•</span>
+                    <span>Expires {formatDateTime(invitation.expiresAt)}</span>
+                  </div>
+                  {invitation.status === 'Pending' && (
+                    <Button
+                      variant="danger"
+                      onClick={() => void handleRevoke(invitation)}
+                      disabled={revokingId === invitation.id}
+                      className="mt-2 sm:mt-0"
+                    >
+                      {revokingId === invitation.id ? 'Revoking...' : 'Revoke'}
+                    </Button>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Desktop: invitations table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
+                  <tr>
+                    <th className="px-5 py-3">Email</th>
+                    <th className="px-5 py-3">Role</th>
+                    <th className="px-5 py-3">Status</th>
+                    <th className="px-5 py-3">Invited by</th>
+                    <th className="px-5 py-3">Created</th>
+                    <th className="px-5 py-3">Expires</th>
+                    <th className="px-5 py-3 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {invitations.map((invitation) => (
+                    <tr key={invitation.id}>
+                      <td className="px-5 py-3 font-medium text-foreground">{invitation.email}</td>
+                      <td className="px-5 py-3"><RoleBadge role={invitation.role} /></td>
+                      <td className="px-5 py-3"><InvitationStatusBadge status={invitation.status} /></td>
+                      <td className="px-5 py-3 text-muted-foreground">{invitation.invitedByName}</td>
+                      <td className="px-5 py-3 text-muted-foreground">{formatDateTime(invitation.createdAt)}</td>
+                      <td className="px-5 py-3 text-muted-foreground">{formatDateTime(invitation.expiresAt)}</td>
+                      <td className="px-5 py-3 text-right">
+                        {invitation.status === 'Pending' ? (
+                          <Button
+                            variant="danger"
+                            onClick={() => void handleRevoke(invitation)}
+                            disabled={revokingId === invitation.id}
+                            className="px-3 py-1.5 text-xs"
+                          >
+                            {revokingId === invitation.id ? 'Revoking...' : 'Revoke'}
+                          </Button>
+                        ) : (
+                          <span className="text-xs text-muted-foreground/60">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </Card>
     </div>

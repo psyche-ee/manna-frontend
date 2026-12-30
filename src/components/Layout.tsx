@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Activity,
+  Calendar,
   Check,
   ChevronsUpDown,
+  Copy,
   KeyRound,
   LayoutDashboard,
   ListTodo,
@@ -14,13 +16,17 @@ import {
   PanelLeftOpen,
   Plus,
   Settings,
+  Tag,
   Users,
 } from 'lucide-react';
 import { useAuth } from '../auth';
 import { useProjects } from '../projects';
 import { cn } from '../lib/utils';
+import { apiFetch } from '../api';
+import type { ProjectMember } from '../types';
 import { NotificationBell } from './NotificationBell';
 import { ThemeToggle } from './ThemeToggle';
+import { BrandLogo } from './BrandLogo';
 import { RoleBadge } from './ui';
 import { Avatar, AvatarFallback } from './ui/avatar';
 import { Button } from './ui/button';
@@ -68,7 +74,7 @@ function navItemClass({
     'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors',
     collapsed && 'justify-center gap-0 px-0',
     isActive
-      ? 'bg-sidebar-accent text-sidebar-accent-foreground shadow-sm shadow-primary/5'
+      ? 'bg-brand/10 text-brand border-brand shadow-sm shadow-brand/10'
       : 'text-muted-foreground hover:bg-muted hover:text-foreground',
   );
 }
@@ -122,6 +128,15 @@ function SidebarContent({
     onNavigate?.();
   };
 
+  const [members, setMembers] = useState<ProjectMember[]>([]);
+
+  useEffect(() => {
+    if (!activeProject?.id) return;
+    apiFetch<ProjectMember[]>(`/api/projects/${activeProject.id}/members`)
+      .then(setMembers)
+      .catch(() => setMembers([]));
+  }, [activeProject?.id]);
+
   return (
     <div className="flex h-full flex-col bg-sidebar">
       <div
@@ -133,7 +148,7 @@ function SidebarContent({
         )}
       >
         <Link to="/dashboard" onClick={onNavigate} className="inline-flex items-center" title="ManNa">
-          <img src="/logo.png" alt="ManNa" className={collapsed ? 'h-9 w-auto' : 'h-12 w-auto'} />
+          <BrandLogo className={collapsed ? 'h-9 w-auto' : 'h-12 w-auto'} />
         </Link>
         <div className={cn('flex items-center gap-1', collapsed && 'flex-col')}>
           {onToggleSidebar && (
@@ -238,6 +253,7 @@ function SidebarContent({
               </NavLink>
               <NavLink
                 to="/tasks"
+                end
                 className={({ isActive }) => navItemClass({ isActive, collapsed })}
                 onClick={onNavigate}
                 title={collapsed ? 'Tasks' : undefined}
@@ -246,6 +262,50 @@ function SidebarContent({
                 <ListTodo className="size-4 shrink-0" />
                 {!collapsed && <span>Tasks</span>}
               </NavLink>
+              <NavLink
+                to="/tasks/kanban"
+                className={({ isActive }) => navItemClass({ isActive, collapsed })}
+                onClick={onNavigate}
+                title={collapsed ? 'Kanban' : undefined}
+                aria-label={collapsed ? 'Kanban' : undefined}
+              >
+                <Activity className="size-4 shrink-0" />
+                {!collapsed && <span>Kanban</span>}
+              </NavLink>
+              <NavLink
+                to="/tasks/calendar"
+                className={({ isActive }) => navItemClass({ isActive, collapsed })}
+                onClick={onNavigate}
+                title={collapsed ? 'Calendar' : undefined}
+                aria-label={collapsed ? 'Calendar' : undefined}
+              >
+                <Calendar className="size-4 shrink-0" />
+                {!collapsed && <span>Calendar</span>}
+              </NavLink>
+              {canManage && (
+                <NavLink
+                  to="/labels"
+                  className={({ isActive }) => navItemClass({ isActive, collapsed })}
+                  onClick={onNavigate}
+                  title={collapsed ? 'Labels' : undefined}
+                  aria-label={collapsed ? 'Labels' : undefined}
+                >
+                  <Tag className="size-4 shrink-0" />
+                  {!collapsed && <span>Labels</span>}
+                </NavLink>
+              )}
+              {canManage && (
+                <NavLink
+                  to="/templates"
+                  className={({ isActive }) => navItemClass({ isActive, collapsed })}
+                  onClick={onNavigate}
+                  title={collapsed ? 'Templates' : undefined}
+                  aria-label={collapsed ? 'Templates' : undefined}
+                >
+                  <Copy className="size-4 shrink-0" />
+                  {!collapsed && <span>Templates</span>}
+                </NavLink>
+              )}
               <NavLink
                 to="/members"
                 className={({ isActive }) => navItemClass({ isActive, collapsed })}
@@ -269,6 +329,46 @@ function SidebarContent({
                 </NavLink>
               )}
             </div>
+
+            {members.length > 0 && (
+              <>
+                {collapsed ? (
+                  <div className="mx-1 mb-3 mt-5 border-t border-sidebar-border" />
+                ) : (
+                  <p className="mb-2 mt-6 px-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                    Members
+                  </p>
+                )}
+                <button
+                  onClick={() => goTo('/members')}
+                  className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors hover:bg-muted"
+                >
+                  <div className="flex -space-x-1.5">
+                    {members.slice(0, 3).map((member) => (
+                      <Avatar key={member.userId} className="size-6">
+                        <AvatarFallback
+                          className="bg-muted text-xs font-semibold text-muted-foreground"
+                        >
+                          {member.fullName
+                            .split(' ')
+                            .map((n) => n[0])
+                            .join('')
+                            .toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                    ))}
+                    {members.length > 3 && (
+                      <div className="size-6 rounded-full border border-border bg-muted flex items-center justify-center text-[10px] font-medium">
+                        +{members.length - 3}
+                      </div>
+                    )}
+                  </div>
+                  <span className="text-muted-foreground">
+                    {members.length} member{members.length === 1 ? '' : 's'}
+                  </span>
+                </button>
+              </>
+            )}
 
             {isAdmin && (
               <>
@@ -427,7 +527,7 @@ export default function Layout() {
           </Sheet>
 
           <Link to="/dashboard" className="inline-flex items-center">
-            <img src="/logo.png" alt="ManNa" className="h-12 w-auto" />
+            <BrandLogo className="h-12 w-auto" />
           </Link>
 
           <div className="ml-auto flex items-center gap-1">

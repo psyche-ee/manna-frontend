@@ -17,6 +17,7 @@ import {
   Spinner,
   SuccessBanner,
 } from '../components/ui';
+import { Avatar, AvatarFallback } from '../components/ui/avatar';
 
 export default function Members() {
   const { session } = useAuth();
@@ -174,32 +175,36 @@ export default function Members() {
         ) : members.length === 0 ? (
           <p className="p-5 text-sm text-muted-foreground">No active members found.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
-                <tr>
-                  <th className="px-5 py-3">Member</th>
-                  <th className="px-5 py-3">Role</th>
-                  <th className="px-5 py-3">Joined</th>
-                  {isAdmin && <th className="px-5 py-3 text-right">Actions</th>}
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border">
-                {members.map((member) => {
-                  const isSelf = member.userId === session?.userId;
-                  const isAdminMember = member.role === 'Admin';
-                  const isBusy = busyUserId === member.userId;
+          <>
+            {/* Mobile: member cards (necessary info only) */}
+            <div className="md:hidden space-y-2">
+              {members.map((member) => {
+                const isSelf = member.userId === session?.userId;
+                const isAdminMember = member.role === 'Admin';
+                const isBusy = busyUserId === member.userId;
 
-                  return (
-                    <tr key={member.id}>
-                      <td className="px-5 py-3">
-                        <p className="font-medium text-foreground">
-                          {member.fullName}
-                          {isSelf && <span className="ml-2 text-xs text-muted-foreground">(you)</span>}
-                        </p>
-                        <p className="text-xs text-muted-foreground">{member.email}</p>
-                      </td>
-                      <td className="px-5 py-3">
+                return (
+                  <div key={member.id} className="rounded-lg border border-border p-3">
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:gap-3 gap-2">
+                      <div className="flex items-center gap-3">
+                        <Avatar className="size-8">
+                          <AvatarFallback className="bg-muted text-xs font-semibold text-muted-foreground">
+                            {member.fullName
+                              .split(' ')
+                              .map((n) => n[0])
+                              .join('')
+                              .toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="min-w-0">
+                          <p className="font-medium text-foreground">
+                            {member.fullName}
+                            {isSelf && <span className="ml-2 text-xs text-muted-foreground">(you)</span>}
+                          </p>
+                          <p className="text-xs text-muted-foreground">{member.email}</p>
+                        </div>
+                      </div>
+                      <div className="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
                         {isAdmin && !isAdminMember ? (
                           <Select
                             value={member.role}
@@ -208,7 +213,7 @@ export default function Members() {
                               event.target.value as ProjectRole,
                             )}
                             disabled={isBusy}
-                            className="w-36"
+                            className="w-48 sm:w-auto"
                             aria-label={`Role for ${member.fullName}`}
                           >
                             <option value="Manager">Manager</option>
@@ -217,30 +222,95 @@ export default function Members() {
                         ) : (
                           <RoleBadge role={member.role} />
                         )}
-                      </td>
-                      <td className="px-5 py-3 text-muted-foreground">{formatDateTime(member.joinedAt)}</td>
-                      {isAdmin && (
-                        <td className="px-5 py-3 text-right">
-                          {isAdminMember ? (
-                            <span className="text-xs text-muted-foreground">Use administration transfer</span>
-                          ) : (
-                            <Button
-                              variant="danger"
-                              onClick={() => void handleRemove(member)}
+                        {isAdmin && !isAdminMember && (
+                          <Button
+                            variant="danger"
+                            onClick={() => void handleRemove(member)}
+                            disabled={isBusy}
+                            className="px-2.5 py-1 text-xs"
+                          >
+                            {isBusy ? 'Working...' : 'Remove'}
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                    <p className="mt-2 sm:mt-0 text-xs text-muted-foreground">
+                      Joined {formatDateTime(member.joinedAt)}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Desktop: members table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
+                  <tr>
+                    <th className="px-5 py-3">Member</th>
+                    <th className="px-5 py-3">Role</th>
+                    <th className="px-5 py-3">Joined</th>
+                    {isAdmin && <th className="px-5 py-3 text-right">Actions</th>}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-border">
+                  {members.map((member) => {
+                    const isSelf = member.userId === session?.userId;
+                    const isAdminMember = member.role === 'Admin';
+                    const isBusy = busyUserId === member.userId;
+
+                    return (
+                      <tr key={member.id}>
+                        <td className="px-5 py-3">
+                          <p className="font-medium text-foreground">
+                            {member.fullName}
+                            {isSelf && <span className="ml-2 text-xs text-muted-foreground">(you)</span>}
+                          </p>
+                          <p className="text-xs text-muted-foreground">{member.email}</p>
+                        </td>
+                        <td className="px-5 py-3">
+                          {isAdmin && !isAdminMember ? (
+                            <Select
+                              value={member.role}
+                              onChange={(event) => void handleRoleChange(
+                                member,
+                                event.target.value as ProjectRole,
+                              )}
                               disabled={isBusy}
-                              className="px-3 py-1.5 text-xs"
+                              className="w-36"
+                              aria-label={`Role for ${member.fullName}`}
                             >
-                              {isBusy ? 'Working...' : 'Remove'}
-                            </Button>
+                              <option value="Manager">Manager</option>
+                              <option value="Member">Member</option>
+                            </Select>
+                          ) : (
+                            <RoleBadge role={member.role} />
                           )}
                         </td>
-                      )}
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                        <td className="px-5 py-3 text-muted-foreground">{formatDateTime(member.joinedAt)}</td>
+                        {isAdmin && (
+                          <td className="px-5 py-3 text-right">
+                            {isAdminMember ? (
+                              <span className="text-xs text-muted-foreground">Use administration transfer</span>
+                            ) : (
+                              <Button
+                                variant="danger"
+                                onClick={() => void handleRemove(member)}
+                                disabled={isBusy}
+                                className="px-3 py-1.5 text-xs"
+                              >
+                                {isBusy ? 'Working...' : 'Remove'}
+                              </Button>
+                            )}
+                          </td>
+                        )}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </Card>
 

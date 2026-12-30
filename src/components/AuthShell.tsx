@@ -9,6 +9,8 @@ import {
 import { Card } from './ui/card';
 import { AuthLoadingOverlay } from './AuthLoadingOverlay';
 import { ThemeToggle } from './ThemeToggle';
+import { BrandLogo } from './BrandLogo';
+import { useTheme } from '@/theme-context';
 
 const highlights = [
   {
@@ -41,6 +43,8 @@ export function AuthShell({
   footer?: ReactNode;
   busy?: { label: string; description?: string };
 }) {
+
+  const { resolvedTheme } = useTheme();
   return (
     <div className="grid min-h-svh lg:grid-cols-[1.05fr_1fr]">
       <aside className="relative hidden overflow-hidden bg-primary px-12 py-10 text-primary-foreground lg:flex lg:flex-col">
@@ -51,9 +55,12 @@ export function AuthShell({
         <div className="relative flex justify-start">
           <Link
             to="/"
-            className="inline-flex rounded-xl bg-white p-3 shadow-lg shadow-black/10 ring-1 ring-black/5"
+            className="inline-flex"
           >
-            <img src="/logo.png" alt="ManNa" className="h-16 w-auto" />
+            <img
+              src={resolvedTheme === 'dark' ? '/manna.svg' : '/manna-dark.svg'}
+              className="h-16 w-auto"
+            />
           </Link>
         </div>
 
@@ -93,7 +100,7 @@ export function AuthShell({
       <main className="flex min-h-svh flex-col">
         <div className="flex items-center justify-between px-5 py-5 sm:px-8">
           <Link to="/" className="inline-flex items-center lg:hidden">
-            <img src="/logo.png" alt="ManNa" className="h-12 w-auto" />
+            <BrandLogo className="h-12 w-auto" />
           </Link>
           <div className="ml-auto flex items-center gap-2">
             <ThemeToggle />

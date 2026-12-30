@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { apiFetch, errorMessage } from '../api';
+import { apiFetch, errorMessage, addWatcher, createChecklistItem, createDependency, createSubtask, deleteDependency, deleteSubtask, removeWatcher } from '../api';
 import { useAuth } from '../auth';
 import { useProjects } from '../projects';
 import { formatDate, formatDateTime, fromDateInputValue, toDateInputValue } from '../format';
@@ -9,10 +9,14 @@ import type {
   ProjectMember,
   ProjectRole,
   TaskAssignment,
+  TaskChecklistItem,
   TaskComment,
+  TaskDependency,
   TaskItem,
+  TaskPriority,
   TaskStatus,
   TaskStatusHistory,
+  TaskWatcher,
 } from '../types';
 import {
   Button,
@@ -49,6 +53,8 @@ const assignmentTransitions: Record<TaskStatus, TaskStatus[]> = {
 
 const memberAssignmentTargets: TaskStatus[] = ['Pending', 'InProgress', 'ForReview', 'Blocked'];
 
+const allPriorities: TaskPriority[] = ['Low', 'Medium', 'High', 'Urgent'];
+
 function canManageRole(role: ProjectRole | undefined): boolean {
   return role === 'Admin' || role === 'Manager';
 }
@@ -62,6 +68,10 @@ export default function TaskDetail() {
   const [comments, setComments] = useState<TaskComment[]>([]);
   const [history, setHistory] = useState<TaskStatusHistory[]>([]);
   const [members, setMembers] = useState<ProjectMember[]>([]);
+  const [subtasks, setSubtasks] = useState<TaskItem[]>([]);
+  const [checklist, setChecklist] = useState<TaskChecklistItem[]>([]);
+  const [dependencies, setDependencies] = useState<TaskDependency[]>([]);
+  const [watchers, setWatchers] = useState<TaskWatcher[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [actionError, setActionError] = useState('');
@@ -72,9 +82,16 @@ export default function TaskDetail() {
   const [editTitle, setEditTitle] = useState('');
   const [editDescription, setEditDescription] = useState('');
   const [editDueDate, setEditDueDate] = useState('');
+  const [editPriority, setEditPriority] = useState<TaskPriority>('Medium');
+  const [editEstimatedEffort, setEditEstimatedEffort] = useState<string>('');
 
   const [assignOpen, setAssignOpen] = useState(false);
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
+
+  const [newWatcherId, setNewWatcherId] = useState('');
+  const [newDependsOnId, setNewDependsOnId] = useState('');
+  const [newChecklistTitle, setNewChecklistTitle] = useState('');
+  const [newSubtaskTitle, setNewSubtaskTitle] = useState('');
 
   const [commentText, setCommentText] = useState('');
 
@@ -91,11 +108,21 @@ export default function TaskDetail() {
         apiFetch<TaskStatusHistory[]>(`/api/tasks/${id}/status-history`),
         apiFetch<ProjectMember[]>(`/api/projects/${loaded.projectId}/members`),
       ]);
+      const [loadedSubtasks, loadedChecklist, loadedDependencies, loadedWatchers] = await Promise.all([
+        apiFetch<TaskItem[]>(`/api/tasks/${id}/subtasks`),
+        apiFetch<TaskChecklistItem[]>(`/api/projects/${loaded.projectId}/tasks/${id}/checklist`),
+        apiFetch<TaskDependency[]>(`/api/projects/${loaded.projectId}/tasks/${id}/dependencies`),
+        apiFetch<TaskWatcher[]>(`/api/projects/${loaded.projectId}/tasks/${id}/watchers`),
+      ]);
 
       setTask(loaded);
       setComments(loadedComments);
       setHistory(loadedHistory);
       setMembers(loadedMembers);
+      setSubtasks(loadedSubtasks);
+      setChecklist(loadedChecklist);
+      setDependencies(loadedDependencies);
+      setWatchers(loadedWatchers);
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -192,6 +219,8 @@ export default function TaskDetail() {
     setEditTitle(task.title);
     setEditDescription(task.description ?? '');
     setEditDueDate(toDateInputValue(task.dueDate));
+    setEditPriority(task.priority);
+    setEditEstimatedEffort(task.estimatedEffort?.toString() ?? '');
     setEditing(true);
   };
 
@@ -210,6 +239,8 @@ export default function TaskDetail() {
           title: editTitle.trim(),
           description: editDescription.trim() ? editDescription.trim() : null,
           dueDate: fromDateInputValue(editDueDate),
+          priority: editPriority,
+          estimatedEffort: editEstimatedEffort ? parseInt(editEstimatedEffort, 10) : null,
         }),
       });
       setTask(updated);
@@ -289,6 +320,160 @@ export default function TaskDetail() {
     }
   };
 
+  // Subtasks
+  const handleCreateSubtask = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!task) return;
+    const title = newSubtaskTitle.trim();
+    if (!title) return;
+
+    setBusy(true);
+    try {
+      const created = await createSubtask(task.id, { title, description: null, dueDate: null });
+      setSubtasks((prev) => [...prev, created]);
+      setNewSubtaskTitle('');
+      setNotice('Subtask created.');
+    } catch (err) {
+      setActionError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDeleteSubtask = async (subtaskId: string) => {
+    if (!window.confirm('Delete this subtask?')) return;
+    setBusy(true);
+    try {
+      await deleteSubtask(subtaskId);
+      setSubtasks((prev) => prev.filter((s) => s.id !== subtaskId));
+      setNotice('Subtask deleted.');
+    } catch (err) {
+      setActionError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Checklist
+  const handleCreateChecklistItem = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!task) return;
+    const title = newChecklistTitle.trim();
+    if (!title) return;
+
+    setBusy(true);
+    try {
+      const created = await createChecklistItem(task.projectId, task.id, { title });
+      setChecklist((prev) => [...prev, created]);
+      setNewChecklistTitle('');
+    } catch (err) {
+      setActionError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleToggleChecklistItem = async (item: TaskChecklistItem) => {
+    setBusy(true);
+    try {
+      const updated = await apiFetch<TaskChecklistItem>(`/api/projects/${task?.projectId}/tasks/${task?.id}/checklist/${item.id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ title: item.title, isCompleted: !item.isCompleted, sortOrder: item.sortOrder }),
+      });
+      setChecklist((prev) => prev.map((i) => i.id === updated.id ? updated : i));
+    } catch (err) {
+      setActionError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDeleteChecklistItem = async (itemId: string) => {
+    if (!task) return;
+    setBusy(true);
+    try {
+      await apiFetch<void>(`/api/projects/${task.projectId}/tasks/${task.id}/checklist/${itemId}`, { method: 'DELETE' });
+      setChecklist((prev) => prev.filter((i) => i.id !== itemId));
+    } catch (err) {
+      setActionError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Dependencies
+  const handleCreateDependency = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!task) return;
+    const dependsOnId = newDependsOnId.trim();
+    if (!dependsOnId) return;
+
+    setBusy(true);
+    try {
+      const created = await createDependency(task.projectId, task.id, { dependsOnTaskId: dependsOnId });
+      setDependencies((prev) => [...prev, created]);
+      setNewDependsOnId('');
+    } catch (err) {
+      setActionError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDeleteDependency = async (depId: string) => {
+    if (!task) return;
+    setBusy(true);
+    try {
+      await deleteDependency(task.projectId, task.id, depId);
+      setDependencies((prev) => prev.filter((d) => d.id !== depId));
+    } catch (err) {
+      setActionError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Watchers
+  const handleAddWatcher = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!task) return;
+    const watcherId = newWatcherId.trim();
+    if (!watcherId) return;
+
+    setBusy(true);
+    try {
+      const created = await addWatcher(task.projectId, task.id, { userId: watcherId });
+      setWatchers((prev) => [...prev, created]);
+      setNewWatcherId('');
+    } catch (err) {
+      setActionError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRemoveWatcher = async (watcherId: string) => {
+    if (!task) return;
+    setBusy(true);
+    try {
+      await removeWatcher(task.projectId, task.id, watcherId);
+      setWatchers((prev) => prev.filter((w) => w.id !== watcherId));
+    } catch (err) {
+      setActionError(errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleArchive = async () => {
+    if (!task) return;
+    if (!window.confirm(`Archive task "${task.title}"?`)) return;
+    void runAction(
+      () => apiFetch<TaskItem>(`/api/tasks/${task.id}/archive`, { method: 'POST' }),
+      'Task archived.',
+    );
+  };
+
   if (!id) {
     return <ErrorBanner message="Task not found." />;
   }
@@ -308,6 +493,23 @@ export default function TaskDetail() {
 
   const taskStatusOptions = [task.status, ...taskTransitions[task.status]];
 
+  const priorityStyles: Record<TaskPriority, string> = {
+    Low: 'border-border bg-muted text-muted-foreground',
+    Medium: 'border-foreground/15 bg-secondary text-foreground',
+    High: 'border-foreground/20 bg-accent text-foreground',
+    Urgent: 'border-destructive bg-destructive text-destructive-foreground',
+  };
+
+  const priorityLabels: Record<TaskPriority, string> = {
+    Low: 'Low',
+    Medium: 'Medium',
+    High: 'High',
+    Urgent: 'Urgent',
+  };
+
+  const incompleteChecklist = checklist.filter((i) => !i.isCompleted);
+  const checklistProgress = checklist.length === 0 ? 0 : Math.round(((checklist.length - incompleteChecklist.length) / checklist.length) * 100);
+
   return (
     <div>
       <div className="mb-3">
@@ -319,9 +521,20 @@ export default function TaskDetail() {
         description={`Task in ${activeProject?.id === task.projectId ? activeProject.name : 'this project'}`}
         actions={(
           <div className="flex items-center gap-2">
-            <TaskStatusBadge status={task.status} />
+            <div className="flex items-center gap-2">
+              <TaskStatusBadge status={task.status} />
+              <span className={`px-2 py-0.5 rounded text-xs font-medium border ${priorityStyles[task.priority]}`}>
+                {priorityLabels[task.priority]}
+              </span>
+            </div>
             {canManage && !editing && (
               <Button variant="secondary" onClick={startEditing}>Edit</Button>
+            )}
+            {task.isArchived && canManage && (
+              <Button variant="secondary" onClick={() => void runAction(() => apiFetch<TaskItem>(`/api/tasks/${task.id}/restore`, { method: 'POST' }), 'Task restored.')}>Restore</Button>
+            )}
+            {!task.isArchived && canManage && (
+              <Button variant="danger" onClick={handleArchive}>Archive</Button>
             )}
           </div>
         )}
@@ -363,6 +576,27 @@ export default function TaskDetail() {
                     onChange={(event) => setEditDueDate(event.target.value)}
                   />
                 </Field>
+                <Field label="Priority" htmlFor="edit-priority">
+                  <select
+                    id="edit-priority"
+                    value={editPriority}
+                    onChange={(event) => setEditPriority(event.target.value as TaskPriority)}
+                    className="w-full rounded-lg border border-input bg-transparent px-3 py-2 text-sm text-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+                  >
+                    {allPriorities.map((p) => (
+                      <option key={p} value={p}>{priorityLabels[p]}</option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Estimated effort" htmlFor="edit-estimated-effort" hint="Optional number (e.g. story points or hours).">
+                  <Input
+                    id="edit-estimated-effort"
+                    type="number"
+                    min="0"
+                    value={editEstimatedEffort}
+                    onChange={(event) => setEditEstimatedEffort(event.target.value)}
+                  />
+                </Field>
                 <div className="flex justify-end gap-2">
                   <Button variant="secondary" onClick={() => setEditing(false)}>Cancel</Button>
                   <Button type="submit" disabled={busy}>{busy ? 'Saving...' : 'Save changes'}</Button>
@@ -374,11 +608,11 @@ export default function TaskDetail() {
                   {task.description || 'No description provided.'}
                 </p>
                 <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
-                  <div>
+                  <div className="hidden md:block">
                     <dt className="text-muted-foreground">Created by</dt>
                     <dd className="font-medium text-foreground">{task.createdByName ?? 'Unknown'}</dd>
                   </div>
-                  <div>
+                  <div className="hidden md:block">
                     <dt className="text-muted-foreground">Created</dt>
                     <dd className="font-medium text-foreground">{formatDateTime(task.createdAt)}</dd>
                   </div>
@@ -387,6 +621,14 @@ export default function TaskDetail() {
                     <dd className="font-medium text-foreground">{formatDate(task.dueDate)}</dd>
                   </div>
                   <div>
+                    <dt className="text-muted-foreground">Priority</dt>
+                    <dd className={`font-medium text-foreground ${priorityStyles[task.priority]}`}>{priorityLabels[task.priority]}</dd>
+                  </div>
+                  <div className="hidden md:block">
+                    <dt className="text-muted-foreground">Estimated effort</dt>
+                    <dd className="font-medium text-foreground">{task.estimatedEffort ?? '—'}</dd>
+                  </div>
+                  <div className="hidden md:block">
                     <dt className="text-muted-foreground">Completed</dt>
                     <dd className="font-medium text-foreground">{formatDateTime(task.completedAt)}</dd>
                   </div>
@@ -395,6 +637,87 @@ export default function TaskDetail() {
             )}
           </Card>
 
+          {/* Subtasks */}
+          <Card>
+            <h2 className="mb-4 text-lg font-semibold text-foreground">Subtasks ({subtasks.length})</h2>
+            <form onSubmit={handleCreateSubtask} className="mb-4 flex gap-2">
+              <Input
+                value={newSubtaskTitle}
+                onChange={(e) => setNewSubtaskTitle(e.target.value)}
+                placeholder="Add a subtask..."
+                className="flex-1 h-9 rounded-lg border border-input px-3 text-sm"
+              />
+              <Button type="submit" disabled={busy || !newSubtaskTitle.trim()}>Add</Button>
+            </form>
+            {subtasks.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No subtasks yet.</p>
+            ) : (
+              <ul className="space-y-2">
+                {subtasks.map((subtask) => (
+                  <li key={subtask.id} className="flex items-center gap-2 px-2 py-1 rounded-lg border border-border/50">
+                    <input
+                      type="checkbox"
+                      checked={subtask.status === 'Completed'}
+                      onChange={() => {
+                        // Toggle subtask status via update
+                      }}
+                      disabled
+                      className="h-4 w-4 rounded border-input text-primary"
+                    />
+                    <span className={`text-sm truncate ${subtask.status === 'Completed' ? 'line-through text-muted-foreground' : 'text-foreground'}`}>
+                      {subtask.title}
+                    </span>
+                    <span className={`text-[10px] px-1.5 py-0 rounded ${priorityStyles[subtask.priority]}`}>
+                      {priorityLabels[subtask.priority]}
+                    </span>
+                    <TaskStatusBadge status={subtask.status} />
+                    <Button variant="ghost" onClick={() => handleDeleteSubtask(subtask.id)}>Delete</Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          {/* Checklist */}
+          <Card>
+            <h2 className="mb-4 text-lg font-semibold text-foreground">Checklist ({checklistProgress}%)</h2>
+            <form onSubmit={handleCreateChecklistItem} className="mb-4 flex gap-2">
+              <Input
+                value={newChecklistTitle}
+                onChange={(e) => setNewChecklistTitle(e.target.value)}
+                placeholder="Add a checklist item..."
+                className="flex-1 h-9 rounded-lg border border-input px-3 text-sm"
+              />
+              <Button type="submit" disabled={busy || !newChecklistTitle.trim()}>Add</Button>
+            </form>
+            {checklist.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No checklist items yet.</p>
+            ) : (
+              <ul className="space-y-2">
+                {checklist.map((item) => (
+                  <li key={item.id} className="flex items-center gap-2 px-2 py-1 rounded-lg border border-border/50">
+                    <input
+                      type="checkbox"
+                      checked={item.isCompleted}
+                      onChange={() => handleToggleChecklistItem(item)}
+                      className="h-4 w-4 rounded border-input text-primary"
+                    />
+                    <span className={`text-sm ${item.isCompleted ? 'line-through text-muted-foreground' : 'text-foreground'}`}>
+                      {item.title}
+                    </span>
+                    <Button variant="ghost" onClick={() => handleDeleteChecklistItem(item.id)}>Delete</Button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {checklist.length > 0 && (
+              <div className="mt-2 h-1 w-full bg-muted rounded-full overflow-hidden">
+                <div className="h-full bg-primary" style={{ width: `${checklistProgress}%` }} />
+              </div>
+            )}
+          </Card>
+
+          {/* Comments */}
           <Card>
             <h2 className="mb-4 text-lg font-semibold text-foreground">Comments</h2>
 
@@ -476,6 +799,101 @@ export default function TaskDetail() {
               <p className="mt-4 text-xs text-muted-foreground">
                 You can update your own assignment status and submit your work for review.
               </p>
+            )}
+          </Card>
+
+          {/* Dependencies */}
+          <Card className="hidden md:block">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <h2 className="text-lg font-semibold text-foreground">Dependencies ({dependencies.length})</h2>
+              {canManage && (
+                <form onSubmit={handleCreateDependency} className="flex gap-2">
+                  <Input
+                    value={newDependsOnId}
+                    onChange={(e) => setNewDependsOnId(e.target.value)}
+                    placeholder="Depends on task ID..."
+                    className="h-9 rounded-lg border border-input px-3 text-sm w-32"
+                  />
+                  <Button type="submit" disabled={busy || !newDependsOnId.trim()}>Add</Button>
+                </form>
+              )}
+            </div>
+            {dependencies.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No dependencies.</p>
+            ) : (
+              <ul className="space-y-2">
+                {dependencies.map((dep) => (
+                  <li key={dep.id} className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg border border-border/50">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-foreground">{dep.dependsOnTaskTitle}</span>
+                      <TaskStatusBadge status={dep.dependsOnTaskStatus} />
+                    </div>
+                    {canManage && (
+                      <Button variant="ghost" onClick={() => handleDeleteDependency(dep.id)}>Remove</Button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          {/* Watchers */}
+          <Card className="hidden md:block">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <h2 className="text-lg font-semibold text-foreground">Watchers ({watchers.length})</h2>
+              {canManage && (
+                <form onSubmit={handleAddWatcher} className="flex gap-2">
+                  <Input
+                    value={newWatcherId}
+                    onChange={(e) => setNewWatcherId(e.target.value)}
+                    placeholder="User ID..."
+                    className="h-9 rounded-lg border border-input px-3 text-sm w-32"
+                  />
+                  <Button type="submit" disabled={busy || !newWatcherId.trim()}>Add</Button>
+                </form>
+              )}
+            </div>
+            {watchers.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No watchers.</p>
+            ) : (
+              <ul className="space-y-2">
+                {watchers.map((watcher) => (
+                  <li key={watcher.id} className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg border border-border/50">
+                    <span className="text-sm text-foreground">{watcher.fullName}</span>
+                    <span className="text-xs text-muted-foreground">{watcher.email}</span>
+                    {canManage && (
+                      <Button variant="ghost" onClick={() => handleRemoveWatcher(watcher.id)}>Remove</Button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+
+          {/* Attachments */}
+          <Card className="hidden md:block">
+            <h2 className="mb-4 text-lg font-semibold text-foreground">Attachments ({task.attachments.length})</h2>
+            {task.attachments.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No attachments yet.</p>
+            ) : (
+              <ul className="space-y-2">
+                {task.attachments.map((att) => (
+                  <li key={att.id} className="flex items-center justify-between gap-2 px-2 py-1 rounded-lg border border-border/50">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-foreground">{att.fileName}</span>
+                      <span className="text-xs text-muted-foreground">({att.contentType})</span>
+                    </div>
+                    <a
+                      href={att.filePath}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-primary hover:underline"
+                    >
+                      Download
+                    </a>
+                  </li>
+                ))}
+              </ul>
             )}
           </Card>
 
@@ -589,7 +1007,7 @@ export default function TaskDetail() {
             )}
           </Card>
 
-          <Card>
+          <Card className="hidden md:block">
             <h2 className="mb-4 text-lg font-semibold text-foreground">Status history</h2>
             {history.length === 0 ? (
               <EmptyState title="No status changes yet" description="Status changes will appear here." />
